@@ -30,6 +30,8 @@ describe('ItineraryView', () => {
       days: [{ date: '2027-05-14', outside_trip: false, items: [] }],
       available: [proposal],
     });
+    // wait until both requests have been handled
+    await new Promise((resolve) => setTimeout(resolve));
     await fixture.whenStable();
 
     component.startAdd(proposal);

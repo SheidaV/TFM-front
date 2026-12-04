@@ -1,7 +1,7 @@
 import { Component, input, output, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Place } from '../../../core/models/place';
-import { foodOptions } from '../../../core/models/preference.dto';
+import { activityOptions, foodOptions } from '../../../core/models/preference.dto';
 import { ProposalDto, ProposalRequest, ProposalType } from '../../../core/models/proposal.dto';
 import { Proposals } from '../../../core/services/proposals';
 import { getErrorMessage } from '../../../core/utils/api-error';
@@ -20,6 +20,7 @@ export class ProposalForm {
   cancelled = output<void>();
 
   foodOptions = foodOptions;
+  activityOptions = activityOptions;
 
   type = new FormControl<ProposalType>('activity', { nonNullable: true });
   title = new FormControl('', {
@@ -33,6 +34,7 @@ export class ProposalForm {
   cost = new FormControl<number | null>(null, { validators: [Validators.min(0)] });
   location = new FormControl<Place | null>(null);
   dietTags = new FormControl<string[]>([], { nonNullable: true });
+  activityTags = new FormControl<string[]>([], { nonNullable: true });
 
   proposalForm = new FormGroup({
     type: this.type,
@@ -41,6 +43,7 @@ export class ProposalForm {
     cost: this.cost,
     location: this.location,
     diet_tags: this.dietTags,
+    activity_tags: this.activityTags,
   });
 
   isValidForm = signal<boolean | null>(null);
@@ -50,8 +53,16 @@ export class ProposalForm {
   constructor(private proposals: Proposals) {}
 
   toggleDiet(value: string): void {
-    const values = this.dietTags.value;
-    this.dietTags.setValue(
+    this.toggle(this.dietTags, value);
+  }
+
+  toggleActivity(value: string): void {
+    this.toggle(this.activityTags, value);
+  }
+
+  private toggle(control: FormControl<string[]>, value: string): void {
+    const values = control.value;
+    control.setValue(
       values.includes(value) ? values.filter((v) => v !== value) : [...values, value],
     );
   }
@@ -86,6 +97,7 @@ export class ProposalForm {
       location_lat: value.location?.lat ?? null,
       location_lon: value.location?.lon ?? null,
       diet_tags: value.type === 'restaurant' ? value.diet_tags : [],
+      activity_tags: value.type === 'activity' ? value.activity_tags : [],
     };
   }
 }

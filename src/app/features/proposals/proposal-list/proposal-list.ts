@@ -1,6 +1,6 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, computed, input, OnInit, signal } from '@angular/core';
-import { foodOptions } from '../../../core/models/preference.dto';
+import { activityOptions, foodOptions } from '../../../core/models/preference.dto';
 import { ProposalDto, ProposalType, proposalTypeLabels } from '../../../core/models/proposal.dto';
 import { Places } from '../../../core/services/places';
 import { Proposals } from '../../../core/services/proposals';
@@ -10,7 +10,9 @@ import { ProposalForm } from '../proposal-form/proposal-form';
 
 type ProposalFilter = 'all' | ProposalType;
 
-const dietLabels = Object.fromEntries(foodOptions.map((o) => [o.value, o.label]));
+const tagLabels = Object.fromEntries(
+  [...foodOptions, ...activityOptions].map((o) => [o.value, o.label]),
+);
 
 @Component({
   imports: [DecimalPipe, ProposalForm, ProposalVote],
@@ -74,7 +76,7 @@ export class ProposalList implements OnInit {
   }
 
   dietLabel(tag: string): string {
-    return dietLabels[tag] ?? tag;
+    return tagLabels[tag] ?? tag;
   }
 
   mapsUrl(proposal: ProposalDto): string | null {

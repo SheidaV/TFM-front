@@ -44,11 +44,12 @@ export class VoteResults implements OnInit {
   byStatus(status: ProposalStatus): ProposalDto[] {
     return this.proposals()
       .filter((p) => p.status === status)
-      .sort((a, b) => b.votes_for - a.votes_for);
+      .sort((a, b) => (b.average ?? 0) - (a.average ?? 0));
   }
 
-  percent(votes: number): number {
-    return Math.round((votes / Math.max(this.participants(), 1)) * 100);
+  // mean from 1 to 5 as a percentage of the bar
+  percent(average: number | null): number {
+    return average === null ? 0 : Math.round((average / 5) * 100);
   }
 
   replace(updated: ProposalDto): void {

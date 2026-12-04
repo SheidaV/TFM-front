@@ -5,8 +5,7 @@ export interface Place {
   type?: string;
 }
 
-// 'region': cities, regions and countries (trip destination)
-// 'any': also restaurants, monuments, streets... (proposals)
+// region: cities and countries; any: also places like restaurants
 export type PlaceScope = 'region' | 'any';
 
 export interface PlaceSearchOptions {

@@ -92,6 +92,22 @@ export class TripParticipants implements OnInit {
     await this.delete(this.currentUserId!, () => this.router.navigateByUrl('/dashboard'));
   }
 
+  async toggleItinerary(participant: ParticipantDto): Promise<void> {
+    this.errorMessage.set(null);
+    try {
+      const updated = await this.participantsService.setCanEditItinerary(
+        this.tripId(),
+        participant.user_id,
+        !participant.can_edit_itinerary,
+      );
+      this.participants.update((list) =>
+        list.map((p) => (p.user_id === updated.user_id ? updated : p)),
+      );
+    } catch (error) {
+      this.errorMessage.set(getErrorMessage(error));
+    }
+  }
+
   isMe(participant: ParticipantDto): boolean {
     return participant.user_id === this.currentUserId;
   }

@@ -9,6 +9,7 @@ export interface ProposalRequest {
   location_lat: number | null;
   location_lon: number | null;
   diet_tags: string[];
+  activity_tags: string[];
 }
 
 export interface ProposalDto extends ProposalRequest {
@@ -17,11 +18,15 @@ export interface ProposalDto extends ProposalRequest {
   created_at: string;
   can_delete: boolean;
   incompatible_diets: { tag: string; people: number }[];
-  votes_for: number;
-  votes_against: number;
-  my_vote: 1 | -1 | null;
+  votes_count: number;
+  // mean from 1 to 5
+  average: number | null;
+  my_vote: VoteValue | null;
   status: ProposalStatus;
 }
+
+// 1 = en contra, 3 = me da igual, 5 = a favor
+export type VoteValue = 1 | 3 | 5;
 
 export type ProposalStatus = 'accepted' | 'rejected' | 'pending';
 

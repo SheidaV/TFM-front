@@ -4,5 +4,6 @@ export interface ParticipantDto {
   surname: string;
   alias: string;
   role: 'owner' | 'participant';
+  can_edit_itinerary: boolean;
   joined_at: string;
 }

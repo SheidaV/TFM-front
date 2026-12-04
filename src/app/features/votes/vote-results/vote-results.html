@@ -9,8 +9,8 @@
     <p class="vote-results__empty">Todavía no hay propuestas que votar.</p>
   } @else {
     <p class="vote-results__intro">
-      Una propuesta se acepta cuando vota a favor más de la mitad del grupo ({{ participants() }}
-      {{ participants() === 1 ? 'persona' : 'personas' }}).
+      Una propuesta se acepta cuando ha votado al menos la mitad del grupo ({{ participants() }}
+      {{ participants() === 1 ? 'persona' : 'personas' }}) y la media es de 3,5 o más sobre 5.
       @if (missingVotes() > 0) {
         <b class="vote-results__missing"
           >Te falta votar en {{ missingVotes() }}
@@ -35,16 +35,14 @@
                 class="vote-results__bar"
                 role="img"
                 [attr.aria-label]="
-                  proposal.votes_for + ' a favor y ' + proposal.votes_against + ' en contra'
+                  proposal.average === null
+                    ? 'Sin votos'
+                    : 'Media ' + proposal.average + ' de 5 con ' + proposal.votes_count + ' votos'
                 "
               >
                 <span
                   class="vote-results__bar-for"
-                  [style.width.%]="percent(proposal.votes_for)"
-                ></span>
-                <span
-                  class="vote-results__bar-against"
-                  [style.width.%]="percent(proposal.votes_against)"
+                  [style.width.%]="percent(proposal.average)"
                 ></span>
               </div>
               <app-proposal-vote [proposal]="proposal" (changed)="replace($event)" />

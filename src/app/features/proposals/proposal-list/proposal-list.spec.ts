@@ -14,9 +14,14 @@ const proposal = (id: string, type: 'activity' | 'restaurant') => ({
   location_lat: null,
   location_lon: null,
   diet_tags: [],
+  activity_tags: [],
   created_by: { id: 'u', name: 'Ana', surname: 'T', alias: 'ana' },
   created_at: '',
   can_delete: false,
+  votes_count: 0,
+  average: null,
+  my_vote: null,
+  status: 'pending',
   incompatible_diets: type === 'restaurant' ? [{ tag: 'vegan', people: 2 }] : [],
 });
 
@@ -45,7 +50,9 @@ describe('ProposalList', () => {
   });
 
   it('shows the diet warning on incompatible restaurants', () => {
-    const warning: HTMLElement = fixture.nativeElement.querySelector('.proposal-card__warning');
+    const warning: HTMLElement = fixture.nativeElement.querySelector(
+      '.proposal-card__not-suitable',
+    );
     expect(warning.textContent).toContain('vegana');
     expect(warning.textContent).toContain('2');
   });

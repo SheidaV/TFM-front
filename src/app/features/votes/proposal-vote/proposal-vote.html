@@ -1,32 +1,36 @@
 <div class="proposal-vote">
-  <span class="proposal-vote__status" [class]="'proposal-vote__status--' + proposal().status">{{
-    statusLabels[proposal().status]
-  }}</span>
-
-  <div class="proposal-vote__buttons">
-    <button
-      class="proposal-vote__button"
-      [class.proposal-vote__button--for]="proposal().my_vote === 1"
-      [attr.aria-pressed]="proposal().my_vote === 1"
-      [disabled]="sending()"
-      (click)="vote(1)"
-    >
-      👍 A favor · {{ proposal().votes_for }}
-    </button>
-    <button
-      class="proposal-vote__button"
-      [class.proposal-vote__button--against]="proposal().my_vote === -1"
-      [attr.aria-pressed]="proposal().my_vote === -1"
-      [disabled]="sending()"
-      (click)="vote(-1)"
-    >
-      👎 En contra · {{ proposal().votes_against }}
-    </button>
+  <p class="proposal-vote__question">¿Te gustaría hacer este plan?</p>
+  <div class="proposal-vote__options" role="group" aria-label="Tu voto">
+    @for (option of options; track option.value) {
+      <button
+        class="proposal-vote__option"
+        [class.proposal-vote__option--selected]="proposal().my_vote === option.value"
+        [attr.aria-pressed]="proposal().my_vote === option.value"
+        [disabled]="sending()"
+        (click)="vote(option.value)"
+      >
+        <span class="proposal-vote__icon" aria-hidden="true">{{ option.icon }}</span>
+        <span class="proposal-vote__label">{{ option.label }}</span>
+      </button>
+    }
   </div>
 
-  @if (proposal().my_vote === null) {
-    <span class="proposal-vote__missing">Falta tu voto</span>
-  }
+  <div class="proposal-vote__summary">
+    <span class="proposal-vote__status" [class]="'proposal-vote__status--' + proposal().status">{{
+      statusLabels[proposal().status]
+    }}</span>
+    @if (proposal().average !== null) {
+      <span class="proposal-vote__average">
+        Media {{ proposal().average | number: '1.0-1' }} de 5 · {{ proposal().votes_count }}
+        {{ proposal().votes_count === 1 ? 'voto' : 'votos' }}
+      </span>
+    } @else {
+      <span class="proposal-vote__average">Sin votos</span>
+    }
+    @if (proposal().my_vote === null) {
+      <span class="proposal-vote__missing">Falta tu voto</span>
+    }
+  </div>
   @if (errorMessage()) {
     <span class="form-error">{{ errorMessage() }}</span>
   }

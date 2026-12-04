@@ -20,6 +20,14 @@ export class Participants {
     return firstValueFrom(this.http.post<ParticipantDto>(this.url(tripId), { identifier }));
   }
 
+  setCanEditItinerary(tripId: string, userId: string, canEdit: boolean): Promise<ParticipantDto> {
+    return firstValueFrom(
+      this.http.patch<ParticipantDto>(`${this.url(tripId)}/${userId}`, {
+        can_edit_itinerary: canEdit,
+      }),
+    );
+  }
+
   remove(tripId: string, userId: string): Promise<void> {
     return firstValueFrom(this.http.delete<void>(`${this.url(tripId)}/${userId}`));
   }

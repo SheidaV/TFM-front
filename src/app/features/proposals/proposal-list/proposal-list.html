@@ -83,13 +83,21 @@
               }
             </div>
           }
+          @if (proposal.activity_tags.length > 0) {
+            <div class="proposal-card__diets">
+              @for (tag of proposal.activity_tags; track tag) {
+                <span class="proposal-card__interest">{{ dietLabel(tag) }}</span>
+              }
+            </div>
+          }
 
           @if (proposal.incompatible_diets.length > 0) {
-            <div class="proposal-card__warning" role="note">
-              No indica opción
-              @for (diet of proposal.incompatible_diets; track diet.tag; let last = $last) {
-                <b>{{ dietLabel(diet.tag).toLowerCase() }}</b> ({{ diet.people }}
-                {{ diet.people === 1 ? 'persona' : 'personas' }}){{ last ? '' : ',' }}
+            <div class="proposal-card__diets" role="note">
+              @for (diet of proposal.incompatible_diets; track diet.tag) {
+                <span class="proposal-card__not-suitable"
+                  >No apto: {{ dietLabel(diet.tag).toLowerCase() }} ({{ diet.people }}
+                  {{ diet.people === 1 ? 'persona' : 'personas' }})</span
+                >
               }
             </div>
           }

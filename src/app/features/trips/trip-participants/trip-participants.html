@@ -51,6 +51,18 @@
         >
           {{ participant.role === 'owner' ? 'Organizador' : 'Participante' }}
         </span>
+        @if (isOwner() && participant.role !== 'owner') {
+          <label class="trip-participants__permission">
+            <input
+              type="checkbox"
+              [checked]="participant.can_edit_itinerary"
+              (change)="toggleItinerary(participant)"
+            />
+            Edita el itinerario
+          </label>
+        } @else if (participant.can_edit_itinerary) {
+          <span class="trip-participants__permission-badge">Edita el itinerario</span>
+        }
         @if (isOwner() && !isMe(participant)) {
           <button
             class="trip-participants__remove"

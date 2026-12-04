@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { ProposalDto } from '../models/proposal.dto';
+import { ProposalDto, VoteValue } from '../models/proposal.dto';
 
 @Injectable({ providedIn: 'root' })
 export class Votes {
@@ -12,7 +12,7 @@ export class Votes {
     return `${environment.apiUrl}/proposals/${proposalId}/votes`;
   }
 
-  vote(proposalId: string, value: 1 | -1): Promise<ProposalDto> {
+  vote(proposalId: string, value: VoteValue): Promise<ProposalDto> {
     return firstValueFrom(this.http.put<ProposalDto>(this.url(proposalId), { value }));
   }
 

@@ -1,10 +1,62 @@
 @use 'variables' as *;
 
 .proposal-vote {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  display: grid;
   gap: 8px;
+
+  &__question {
+    margin: 0;
+    color: $color-text;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  &__options {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  &__option {
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    padding: 8px 4px;
+    border: 1px solid $color-border-input;
+    border-radius: $radius-small;
+    background: $color-white;
+    color: $color-text-secondary;
+    font: inherit;
+    cursor: pointer;
+
+    &--selected {
+      border-color: $color-primary;
+      background: $color-primary-soft;
+      color: $color-primary;
+      font-weight: 700;
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+  }
+
+  &__icon {
+    font-size: 20px;
+  }
+
+  &__label {
+    font-size: 12px;
+  }
+
+  &__summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+  }
 
   &__status {
     padding: 5px 9px;
@@ -28,44 +80,12 @@
     }
   }
 
-  &__buttons {
-    display: flex;
-    gap: 6px;
-  }
-
-  &__button {
-    padding: 6px 10px;
-    border: 1px solid $color-border-input;
-    border-radius: 20px;
-    background: $color-white;
+  &__average {
     color: $color-text-secondary;
-    font: inherit;
-    font-size: 12px;
-    cursor: pointer;
-
-    &--for {
-      border-color: $color-finished;
-      background: $color-finished-soft;
-      color: $color-finished;
-      font-weight: 700;
-    }
-
-    &--against {
-      border-color: $color-danger;
-      background: $color-danger-soft;
-      color: $color-danger;
-      font-weight: 700;
-    }
-
-    &:disabled {
-      opacity: 0.6;
-      cursor: default;
-    }
   }
 
   &__missing {
     color: $color-warning;
-    font-size: 12px;
     font-weight: 600;
   }
 }

@@ -6,7 +6,7 @@ import { proposalTypeLabels } from '../../../core/models/proposal.dto';
 import { Itinerary } from '../../../core/services/itinerary';
 import { getErrorMessage } from '../../../core/utils/api-error';
 
-// what the form is doing: adding a proposal or editing a scheduled item
+// adding a proposal or editing an item
 type Editing = { kind: 'add'; proposal: ItineraryProposal } | { kind: 'edit'; item: ItineraryItem };
 
 @Component({
@@ -24,6 +24,8 @@ export class ItineraryView implements OnInit {
   saving = signal(false);
 
   typeLabels = proposalTypeLabels;
+  // accepted proposals not scheduled yet
+  available = computed(() => this.itinerary()?.available ?? []);
 
   tripDays = computed(() => this.itinerary()?.days.filter((d) => !d.outside_trip) ?? []);
   isEmpty = computed(() => {

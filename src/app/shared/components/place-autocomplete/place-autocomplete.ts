@@ -5,7 +5,7 @@ import { catchError, debounceTime, distinctUntilChanged, of, Subject, switchMap 
 import { Place, PlaceScope } from '../../../core/models/place';
 import { Places } from '../../../core/services/places';
 
-// input with place suggestions, value is the selected Place or null
+// place suggestions, value is a Place or null
 @Component({
   selector: 'app-place-autocomplete',
   templateUrl: './place-autocomplete.html',

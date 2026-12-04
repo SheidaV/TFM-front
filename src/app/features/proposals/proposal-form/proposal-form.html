@@ -89,6 +89,28 @@
     </div>
   </div>
 
+  @if (type.value === 'activity') {
+    <fieldset class="proposal-form__diets">
+      <legend class="proposal-form__legend">¿Qué tipo de plan es?</legend>
+      <div class="proposal-form__chips">
+        @for (option of activityOptions; track option.value) {
+          <label
+            class="proposal-form__chip"
+            [class.proposal-form__chip--checked]="activityTags.value.includes(option.value)"
+          >
+            <input
+              type="checkbox"
+              [checked]="activityTags.value.includes(option.value)"
+              (change)="toggleActivity(option.value)"
+            />
+            {{ option.label }}
+          </label>
+        }
+      </div>
+      <p class="form-hint">Ayuda al grupo a ver qué tipo de plan es.</p>
+    </fieldset>
+  }
+
   @if (type.value === 'restaurant') {
     <fieldset class="proposal-form__diets">
       <legend class="proposal-form__legend">Opciones que ofrece el restaurante</legend>

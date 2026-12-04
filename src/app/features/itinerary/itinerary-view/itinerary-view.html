@@ -2,7 +2,9 @@
   <section class="itinerary">
     <div class="itinerary__days">
       @if (!itinerary.can_edit) {
-        <p class="itinerary__note">Solo el organizador puede editar el itinerario.</p>
+        <p class="itinerary__note">
+          Solo el organizador y las personas a las que dé permiso pueden editar el itinerario.
+        </p>
       }
       @if (isEmpty()) {
         <p class="itinerary__note">
@@ -93,11 +95,13 @@
 
       <div class="itinerary__panel">
         <h3 class="itinerary__panel-title">Aceptadas por programar</h3>
-        @for (proposal of itinerary.available; track proposal.id) {
+        @for (proposal of available(); track proposal.id) {
           <div class="itinerary__available">
             <div class="itinerary__info">
               <strong class="itinerary__title">{{ proposal.title }}</strong>
-              <span class="itinerary__meta">{{ typeLabels[proposal.type] }}</span>
+              <span class="itinerary__meta">
+                {{ typeLabels[proposal.type] }}
+              </span>
             </div>
             @if (itinerary.can_edit) {
               <button class="btn btn--outline btn--small" (click)="startAdd(proposal)">
