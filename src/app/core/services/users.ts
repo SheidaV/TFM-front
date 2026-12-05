@@ -14,6 +14,10 @@ export class Users {
     return firstValueFrom(this.http.post<UserDto>(this.url, user));
   }
 
+  updateMe(user: Partial<RegisterRequest>): Promise<UserDto> {
+    return firstValueFrom(this.http.patch<UserDto>(this.url + '/me', user));
+  }
+
   getMe(): Promise<UserDto> {
     return firstValueFrom(this.http.get<UserDto>(this.url + '/me'));
   }

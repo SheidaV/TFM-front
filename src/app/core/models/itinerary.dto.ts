@@ -1,4 +1,4 @@
-import { ProposalStatus, ProposalType } from './proposal.dto';
+import { ProposalType } from './proposal.dto';
 
 export interface ItineraryProposal {
   id: string;
@@ -6,7 +6,8 @@ export interface ItineraryProposal {
   type: ProposalType;
   location: string | null;
   cost: number | null;
-  status: ProposalStatus;
+  average: number | null;
+  votes_count: number;
 }
 
 export interface ItineraryItem {

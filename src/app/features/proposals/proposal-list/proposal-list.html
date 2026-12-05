@@ -32,7 +32,7 @@
     <app-proposal-form
       [tripId]="tripId()"
       [near]="near()"
-      (created)="onCreated($event)"
+      (saved)="onCreated($event)"
       (cancelled)="showForm.set(false)"
     />
   }
@@ -46,71 +46,88 @@
   } @else {
     <div class="proposal-list__grid">
       @for (proposal of visibleProposals(); track proposal.id) {
-        <article class="proposal-card">
-          <div class="proposal-card__top">
-            <span
-              class="proposal-card__type"
-              [class.proposal-card__type--restaurant]="proposal.type === 'restaurant'"
-              >{{ typeLabels[proposal.type] }}</span
-            >
-            @if (proposal.cost !== null) {
-              <span class="proposal-card__cost"
-                >{{ proposal.cost | number: '1.0-2' }} € / persona</span
+        @if (editingId() === proposal.id) {
+          <app-proposal-form
+            class="proposal-list__edit"
+            [tripId]="tripId()"
+            [near]="near()"
+            [proposal]="proposal"
+            (saved)="onEdited($event)"
+            (cancelled)="editingId.set(null)"
+          />
+        } @else {
+          <article class="proposal-card">
+            @if (proposal.can_edit) {
+              <button
+                class="proposal-card__edit"
+                type="button"
+                [attr.aria-label]="'Editar ' + proposal.title"
+                title="Editar"
+                (click)="editingId.set(proposal.id)"
               >
+                ✎
+              </button>
             }
-          </div>
-
-          <h3 class="proposal-card__title">{{ proposal.title }}</h3>
-          @if (proposal.description) {
-            <p class="proposal-card__description">{{ proposal.description }}</p>
-          }
-
-          @if (proposal.location) {
-            <p class="proposal-card__location">
-              ⌖
-              @if (mapsUrl(proposal); as url) {
-                <a [href]="url" target="_blank" rel="noopener">{{ proposal.location }}</a>
-              } @else {
-                {{ proposal.location }}
-              }
-            </p>
-          }
-
-          @if (proposal.diet_tags.length > 0) {
-            <div class="proposal-card__diets">
-              @for (tag of proposal.diet_tags; track tag) {
-                <span class="proposal-card__diet">{{ dietLabel(tag) }}</span>
-              }
-            </div>
-          }
-          @if (proposal.activity_tags.length > 0) {
-            <div class="proposal-card__diets">
-              @for (tag of proposal.activity_tags; track tag) {
-                <span class="proposal-card__interest">{{ dietLabel(tag) }}</span>
-              }
-            </div>
-          }
-
-          @if (proposal.incompatible_diets.length > 0) {
-            <div class="proposal-card__diets" role="note">
-              @for (diet of proposal.incompatible_diets; track diet.tag) {
-                <span class="proposal-card__not-suitable"
-                  >No apto: {{ dietLabel(diet.tag).toLowerCase() }} ({{ diet.people }}
-                  {{ diet.people === 1 ? 'persona' : 'personas' }})</span
+            <div class="proposal-card__top">
+              <span
+                class="proposal-card__type"
+                [class.proposal-card__type--restaurant]="proposal.type === 'restaurant'"
+                >{{ typeLabels[proposal.type] }}</span
+              >
+              @if (proposal.cost !== null) {
+                <span class="proposal-card__cost"
+                  >{{ proposal.cost | number: '1.0-2' }} € / persona</span
                 >
               }
             </div>
-          }
 
-          <app-proposal-vote [proposal]="proposal" (changed)="replace($event)" />
-
-          <div class="proposal-card__footer">
-            <span class="proposal-card__author">Propuesta de {{ proposal.created_by.name }}</span>
-            @if (proposal.can_delete) {
-              <button class="proposal-card__delete" (click)="remove(proposal)">Eliminar</button>
+            <h3 class="proposal-card__title">{{ proposal.title }}</h3>
+            @if (proposal.description) {
+              <p class="proposal-card__description">{{ proposal.description }}</p>
             }
-          </div>
-        </article>
+
+            @if (proposal.location) {
+              <p class="proposal-card__location">
+                ⌖
+                @if (mapsUrl(proposal); as url) {
+                  <a [href]="url" target="_blank" rel="noopener">{{ proposal.location }}</a>
+                } @else {
+                  {{ proposal.location }}
+                }
+              </p>
+            }
+
+            @if (proposal.diet_tags.length > 0) {
+              <div class="proposal-card__diets">
+                @for (tag of proposal.diet_tags; track tag) {
+                  <span class="proposal-card__diet">{{ dietLabel(tag) }}</span>
+                }
+              </div>
+            }
+            @if (proposal.activity_tags.length > 0) {
+              <div class="proposal-card__diets">
+                @for (tag of proposal.activity_tags; track tag) {
+                  <span class="proposal-card__interest">{{ dietLabel(tag) }}</span>
+                }
+              </div>
+            }
+
+            @if (proposal.incompatible_diets.length > 0) {
+              <div class="proposal-card__diets" role="note">
+                <span class="proposal-card__not-suitable">{{ missingInfo(proposal) }}</span>
+              </div>
+            }
+
+            <app-proposal-vote [proposal]="proposal" (changed)="replace($event)" />
+
+            <div class="proposal-card__footer">
+              <span class="proposal-card__author">Propuesta de {{ proposal.created_by.name }}</span>
+              @if (proposal.can_delete) {
+                <button class="proposal-card__delete" (click)="remove(proposal)">Eliminar</button>
+              }
+            </div>
+          </article>
+        }
       } @empty {
         <p class="proposal-list__empty">
           @if (proposals().length === 0) {

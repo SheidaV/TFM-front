@@ -20,6 +20,10 @@ export class Proposals {
     return firstValueFrom(this.http.post<ProposalDto>(this.url(tripId), proposal));
   }
 
+  update(tripId: string, id: string, proposal: ProposalRequest): Promise<ProposalDto> {
+    return firstValueFrom(this.http.patch<ProposalDto>(`${this.url(tripId)}/${id}`, proposal));
+  }
+
   delete(tripId: string, id: string): Promise<void> {
     return firstValueFrom(this.http.delete<void>(`${this.url(tripId)}/${id}`));
   }

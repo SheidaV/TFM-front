@@ -6,50 +6,38 @@
   @if (loading()) {
     <p class="vote-results__empty">Cargando votaciones...</p>
   } @else if (proposals().length === 0) {
-    <p class="vote-results__empty">Todavía no hay propuestas que votar.</p>
+    <p class="vote-results__empty">Todavía no hay propuestas que valorar.</p>
   } @else {
     <p class="vote-results__intro">
-      Una propuesta se acepta cuando ha votado al menos la mitad del grupo ({{ participants() }}
-      {{ participants() === 1 ? 'persona' : 'personas' }}) y la media es de 3,5 o más sobre 5.
+      Valora cada propuesta del 1 al 5. Votar es opcional y puedes cambiar tu voto cuando quieras.
+      Quien edita el itinerario decide después qué propuestas se añaden.
       @if (missingVotes() > 0) {
         <b class="vote-results__missing"
-          >Te falta votar en {{ missingVotes() }}
-          {{ missingVotes() === 1 ? 'propuesta' : 'propuestas' }}.</b
+          >Te quedan {{ missingVotes() }}
+          {{ missingVotes() === 1 ? 'propuesta' : 'propuestas' }} por valorar.</b
         >
       }
     </p>
 
-    @for (status of statuses; track status) {
-      @if (byStatus(status).length > 0) {
-        <h2 class="vote-results__title">
-          {{ statusLabels[status] }}s · {{ byStatus(status).length }}
-        </h2>
-        <div class="vote-results__list">
-          @for (proposal of byStatus(status); track proposal.id) {
-            <article class="vote-results__item">
-              <div class="vote-results__info">
-                <span class="vote-results__type">{{ typeLabels[proposal.type] }}</span>
-                <strong class="vote-results__name">{{ proposal.title }}</strong>
-              </div>
-              <div
-                class="vote-results__bar"
-                role="img"
-                [attr.aria-label]="
-                  proposal.average === null
-                    ? 'Sin votos'
-                    : 'Media ' + proposal.average + ' de 5 con ' + proposal.votes_count + ' votos'
-                "
-              >
-                <span
-                  class="vote-results__bar-for"
-                  [style.width.%]="percent(proposal.average)"
-                ></span>
-              </div>
-              <app-proposal-vote [proposal]="proposal" (changed)="replace($event)" />
-            </article>
-          }
-        </div>
+    <div class="vote-results__list">
+      @for (proposal of ranking(); track proposal.id) {
+        <article class="vote-results__item">
+          <div class="vote-results__info">
+            <span class="vote-results__type">{{ typeLabels[proposal.type] }}</span>
+            <strong class="vote-results__name">{{ proposal.title }}</strong>
+          </div>
+          <div
+            class="vote-results__bar"
+            role="img"
+            [attr.aria-label]="
+              proposal.average === null ? 'Sin votos' : 'Media ' + proposal.average + ' de 5'
+            "
+          >
+            <span class="vote-results__bar-fill" [style.width.%]="percent(proposal.average)"></span>
+          </div>
+          <app-proposal-vote [proposal]="proposal" (changed)="replace($event)" />
+        </article>
       }
-    }
+    </div>
   }
 </section>

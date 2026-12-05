@@ -1,0 +1,47 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+
+:host {
+  display: block;
+  color: $color-text;
+}
+
+.profile {
+  padding: 48px 40px;
+
+  &__card {
+    max-width: 520px;
+    margin: auto;
+    padding: 32px;
+    border: 1px solid $color-border;
+    border-radius: $radius;
+    background: $color-white;
+  }
+
+  &__title {
+    margin: 0 0 8px;
+    font-size: 30px;
+  }
+
+  &__text {
+    margin: 0 0 12px;
+    color: $color-muted;
+  }
+
+  &__alert {
+    margin-bottom: 8px;
+  }
+
+  &__optional {
+    color: $color-muted;
+    font-weight: 400;
+  }
+
+  &__submit {
+    margin-top: 24px;
+  }
+
+  @include tablet {
+    padding: 28px 16px;
+  }
+}

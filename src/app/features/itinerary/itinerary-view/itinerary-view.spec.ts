@@ -21,7 +21,8 @@ describe('ItineraryView', () => {
       type: 'activity' as const,
       location: null,
       cost: null,
-      status: 'accepted' as const,
+      average: 4,
+      votes_count: 2,
     };
 
     fixture.detectChanges();

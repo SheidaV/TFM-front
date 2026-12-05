@@ -1,34 +1,64 @@
 <div class="proposal-vote">
-  <p class="proposal-vote__question">¿Te gustaría hacer este plan?</p>
-  <div class="proposal-vote__options" role="group" aria-label="Tu voto">
-    @for (option of options; track option.value) {
+  <p class="proposal-vote__question" [id]="'vote-' + proposal().id">
+    ¿Te gustaría hacer este plan?
+  </p>
+  <div class="proposal-vote__scale" role="group" [attr.aria-labelledby]="'vote-' + proposal().id">
+    @for (value of values; track value) {
       <button
         class="proposal-vote__option"
-        [class.proposal-vote__option--selected]="proposal().my_vote === option.value"
-        [attr.aria-pressed]="proposal().my_vote === option.value"
+        [class.proposal-vote__option--selected]="proposal().my_vote === value"
+        [attr.aria-pressed]="proposal().my_vote === value"
+        [attr.aria-label]="value + ' de 5, ' + labels[value]"
+        [title]="labels[value]"
         [disabled]="sending()"
-        (click)="vote(option.value)"
+        (click)="vote(value)"
       >
-        <span class="proposal-vote__icon" aria-hidden="true">{{ option.icon }}</span>
-        <span class="proposal-vote__label">{{ option.label }}</span>
+        <svg class="proposal-vote__icon" viewBox="0 0 24 24" aria-hidden="true">
+          @switch (value) {
+            @case (1) {
+              <path
+                class="proposal-vote__fill"
+                d="M15 3H6c-.8 0-1.5.5-1.8 1.2l-3 7.1c-.1.2-.2.5-.2.7v2c0 1.1.9 2 2 2h6.3l-1 4.6v.3c0 .4.2.8.4 1.1l1.1 1L16.6 16c.3-.4.4-.9.4-1.4V5c0-1.1-.9-2-2-2zm4 0v12h4V3h-4z"
+              />
+            }
+            @case (5) {
+              <path
+                class="proposal-vote__fill"
+                d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.3l1-4.6v-.3c0-.4-.2-.8-.4-1.1L14.2 1 7.4 8c-.3.4-.4.9-.4 1.4V19c0 1.1.9 2 2 2h9c.8 0 1.5-.5 1.8-1.2l3-7.1c.1-.2.2-.5.2-.7v-2z"
+              />
+            }
+            @default {
+              <circle cx="12" cy="12" r="9.5" />
+              <circle class="proposal-vote__fill" cx="8.8" cy="9.8" r="1.2" />
+              <circle class="proposal-vote__fill" cx="15.2" cy="9.8" r="1.2" />
+              @if (value === 2) {
+                <path d="M8 16.5c2.2-2.2 5.8-2.2 8 0" />
+              } @else if (value === 3) {
+                <path d="M8.5 15h7" />
+              } @else {
+                <path d="M8 14c2.2 2.4 5.8 2.4 8 0" />
+              }
+            }
+          }
+        </svg>
       </button>
     }
   </div>
 
   <div class="proposal-vote__summary">
-    <span class="proposal-vote__status" [class]="'proposal-vote__status--' + proposal().status">{{
-      statusLabels[proposal().status]
-    }}</span>
     @if (proposal().average !== null) {
       <span class="proposal-vote__average">
         Media {{ proposal().average | number: '1.0-1' }} de 5 · {{ proposal().votes_count }}
         {{ proposal().votes_count === 1 ? 'voto' : 'votos' }}
       </span>
+      @if (proposal().divided) {
+        <span class="proposal-vote__divided">Opiniones divididas</span>
+      }
     } @else {
       <span class="proposal-vote__average">Sin votos</span>
     }
-    @if (proposal().my_vote === null) {
-      <span class="proposal-vote__missing">Falta tu voto</span>
+    @if (proposal().my_vote !== null) {
+      <span class="proposal-vote__mine">Tu voto: {{ labels[proposal().my_vote!] }}</span>
     }
   </div>
   @if (errorMessage()) {

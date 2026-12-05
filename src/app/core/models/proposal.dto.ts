@@ -17,24 +17,21 @@ export interface ProposalDto extends ProposalRequest {
   created_by: { id: string; name: string; surname: string; alias: string };
   created_at: string;
   can_delete: boolean;
+  // only the creator
+  can_edit: boolean;
   incompatible_diets: { tag: string; people: number }[];
+  // distinct people with some restriction not confirmed
+  affected_people: number;
   votes_count: number;
   // mean from 1 to 5
   average: number | null;
   my_vote: VoteValue | null;
-  status: ProposalStatus;
+  // votes on both ends of the scale
+  divided: boolean;
 }
 
-// 1 = en contra, 3 = me da igual, 5 = a favor
-export type VoteValue = 1 | 3 | 5;
-
-export type ProposalStatus = 'accepted' | 'rejected' | 'pending';
-
-export const proposalStatusLabels: Record<ProposalStatus, string> = {
-  accepted: 'Aceptada',
-  pending: 'Pendiente',
-  rejected: 'Rechazada',
-};
+// from 1 (nada) to 5 (mucho), 3 is neutral
+export type VoteValue = 1 | 2 | 3 | 4 | 5;
 
 export const proposalTypeLabels: Record<ProposalType, string> = {
   activity: 'Actividad',

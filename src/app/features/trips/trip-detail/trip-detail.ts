@@ -11,11 +11,19 @@ import { PreferencesForm } from '../../preferences/preferences-form/preferences-
 import { ProposalList } from '../../proposals/proposal-list/proposal-list';
 import { VoteResults } from '../../votes/vote-results/vote-results';
 import { ItineraryView } from '../../itinerary/itinerary-view/itinerary-view';
+import { RecommendationList } from '../../recommendations/recommendation-list/recommendation-list';
 import { TripParticipants } from '../trip-participants/trip-participants';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-type TripTab = 'summary' | 'participants' | 'preferences' | 'proposals' | 'votes' | 'itinerary';
+type TripTab =
+  | 'summary'
+  | 'participants'
+  | 'preferences'
+  | 'proposals'
+  | 'votes'
+  | 'recommendations'
+  | 'itinerary';
 
 @Component({
   imports: [
@@ -28,6 +36,7 @@ type TripTab = 'summary' | 'participants' | 'preferences' | 'proposals' | 'votes
     ProposalList,
     VoteResults,
     ItineraryView,
+    RecommendationList,
   ],
   selector: 'app-trip-detail',
   styleUrl: './trip-detail.scss',
@@ -43,6 +52,7 @@ export class TripDetail implements OnInit {
     preferences: 'Preferencias',
     proposals: 'Propuestas',
     votes: 'Votaciones',
+    recommendations: 'Recomendaciones',
     itinerary: 'Itinerario',
   };
 

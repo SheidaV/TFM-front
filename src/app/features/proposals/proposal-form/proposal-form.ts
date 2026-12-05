@@ -1,4 +1,4 @@
-import { Component, input, output, signal } from '@angular/core';
+import { Component, input, OnInit, output, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Place } from '../../../core/models/place';
 import { activityOptions, foodOptions } from '../../../core/models/preference.dto';
@@ -13,10 +13,12 @@ import { PlaceAutocomplete } from '../../../shared/components/place-autocomplete
   styleUrl: './proposal-form.scss',
   templateUrl: './proposal-form.html',
 })
-export class ProposalForm {
+export class ProposalForm implements OnInit {
   tripId = input.required<string>();
   near = input<{ lat: number; lon: number } | null>(null);
-  created = output<ProposalDto>();
+  // when given, the form edits it
+  proposal = input<ProposalDto | null>(null);
+  saved = output<ProposalDto>();
   cancelled = output<void>();
 
   foodOptions = foodOptions;
@@ -52,6 +54,25 @@ export class ProposalForm {
 
   constructor(private proposals: Proposals) {}
 
+  ngOnInit(): void {
+    const proposal = this.proposal();
+    if (!proposal) {
+      return;
+    }
+    this.proposalForm.patchValue({
+      type: proposal.type,
+      title: proposal.title,
+      description: proposal.description ?? '',
+      cost: proposal.cost,
+      location:
+        proposal.location && proposal.location_lat !== null && proposal.location_lon !== null
+          ? { name: proposal.location, lat: proposal.location_lat, lon: proposal.location_lon }
+          : null,
+      diet_tags: proposal.diet_tags,
+      activity_tags: proposal.activity_tags,
+    });
+  }
+
   toggleDiet(value: string): void {
     this.toggle(this.dietTags, value);
   }
@@ -77,8 +98,11 @@ export class ProposalForm {
     this.isValidForm.set(true);
     this.saving.set(true);
     try {
-      const proposal = await this.proposals.create(this.tripId(), this.toRequest());
-      this.created.emit(proposal);
+      const editing = this.proposal();
+      const proposal = editing
+        ? await this.proposals.update(this.tripId(), editing.id, this.toRequest())
+        : await this.proposals.create(this.tripId(), this.toRequest());
+      this.saved.emit(proposal);
     } catch (error) {
       this.errorMessage.set(getErrorMessage(error));
     } finally {

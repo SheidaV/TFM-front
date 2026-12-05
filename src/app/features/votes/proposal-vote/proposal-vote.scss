@@ -11,29 +11,34 @@
     font-weight: 600;
   }
 
-  &__options {
+  &__scale {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
   }
 
   &__option {
-    display: grid;
-    justify-items: center;
-    gap: 2px;
-    padding: 8px 4px;
-    border: 1px solid $color-border-input;
-    border-radius: $radius-small;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 38px;
+    padding: 0;
+    border: 1px solid $color-border;
+    border-radius: 8px;
     background: $color-white;
     color: $color-text-secondary;
-    font: inherit;
     cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      border-color: $color-primary;
+      color: $color-primary;
+    }
 
     &--selected {
       border-color: $color-primary;
       background: $color-primary-soft;
       color: $color-primary;
-      font-weight: 700;
     }
 
     &:disabled {
@@ -43,11 +48,17 @@
   }
 
   &__icon {
-    font-size: 20px;
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
   }
 
-  &__label {
-    font-size: 12px;
+  &__fill {
+    fill: currentcolor;
+    stroke: none;
   }
 
   &__summary {
@@ -58,34 +69,16 @@
     font-size: 12px;
   }
 
-  &__status {
-    padding: 5px 9px;
-    border-radius: 5px;
-    font-size: 11px;
-    font-weight: 700;
-
-    &--accepted {
-      background: $color-finished-soft;
-      color: $color-finished;
-    }
-
-    &--pending {
-      background: $color-primary-soft;
-      color: $color-primary;
-    }
-
-    &--rejected {
-      background: $color-danger-soft;
-      color: $color-danger;
-    }
-  }
-
-  &__average {
+  &__average,
+  &__mine {
     color: $color-text-secondary;
   }
 
-  &__missing {
+  &__divided {
+    padding: 4px 8px;
+    border-radius: 12px;
+    background: $color-warning-soft;
     color: $color-warning;
-    font-weight: 600;
+    font-weight: 700;
   }
 }

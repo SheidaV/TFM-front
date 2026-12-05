@@ -1,0 +1,61 @@
+<section class="profile">
+  <div class="profile__card">
+    <h1 class="profile__title">Mi perfil</h1>
+    <p class="profile__text">Actualiza tus datos personales.</p>
+
+    <form [formGroup]="profileForm" (ngSubmit)="updateUser()">
+      @if (errorMessage()) {
+        <div class="alert alert--error profile__alert">{{ errorMessage() }}</div>
+      }
+      @if (successMessage()) {
+        <div class="alert alert--success profile__alert">{{ successMessage() }}</div>
+      }
+
+      <label for="name">Nombre</label>
+      <input id="name" type="text" [formControl]="name" />
+      @if (name.errors && isValidForm() === false) {
+        <div class="form-error">El nombre debe tener entre 2 y 100 caracteres</div>
+      }
+
+      <label for="surname">Apellido</label>
+      <input id="surname" type="text" [formControl]="surname" />
+      @if (surname.errors && isValidForm() === false) {
+        <div class="form-error">El apellido debe tener entre 2 y 100 caracteres</div>
+      }
+
+      <label for="alias">Alias</label>
+      <input id="alias" type="text" [formControl]="alias" />
+      @if (alias.errors && isValidForm() === false) {
+        <div class="form-error">El alias debe tener entre 3 y 50 caracteres</div>
+      }
+
+      <label for="birth_date">Fecha de nacimiento</label>
+      <input id="birth_date" type="date" [formControl]="birth_date" />
+      @if (birth_date.errors && isValidForm() === false) {
+        <div class="form-error">La fecha de nacimiento es obligatoria</div>
+      }
+
+      <label for="email">Correo electrónico</label>
+      <input id="email" type="email" [formControl]="email" />
+      @if (email.errors && isValidForm() === false) {
+        <div class="form-error">Escribe un correo válido</div>
+      }
+
+      <label for="password"
+        >Nueva contraseña <small class="profile__optional">opcional</small></label
+      >
+      <input
+        id="password"
+        type="password"
+        placeholder="Déjala vacía para no cambiarla"
+        autocomplete="new-password"
+        [formControl]="password"
+      />
+      @if (password.errors && isValidForm() === false) {
+        <div class="form-error">La contraseña debe tener entre 8 y 16 caracteres</div>
+      }
+
+      <button class="btn btn--block profile__submit" type="submit">Guardar cambios</button>
+    </form>
+  </div>
+</section>

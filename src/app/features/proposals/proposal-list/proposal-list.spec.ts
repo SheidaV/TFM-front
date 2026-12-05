@@ -21,8 +21,9 @@ const proposal = (id: string, type: 'activity' | 'restaurant') => ({
   votes_count: 0,
   average: null,
   my_vote: null,
-  status: 'pending',
+  divided: false,
   incompatible_diets: type === 'restaurant' ? [{ tag: 'vegan', people: 2 }] : [],
+  affected_people: type === 'restaurant' ? 2 : 0,
 });
 
 describe('ProposalList', () => {
@@ -53,7 +54,8 @@ describe('ProposalList', () => {
     const warning: HTMLElement = fixture.nativeElement.querySelector(
       '.proposal-card__not-suitable',
     );
-    expect(warning.textContent).toContain('vegana');
-    expect(warning.textContent).toContain('2');
+    expect(warning.textContent).toContain(
+      'Sin información - confirmar opciones vegana (2 personas)',
+    );
   });
 });

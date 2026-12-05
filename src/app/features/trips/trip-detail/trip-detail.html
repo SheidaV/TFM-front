@@ -71,6 +71,14 @@
       </button>
       <button
         class="trip-detail__tab"
+        [class.trip-detail__tab--active]="tab() === 'recommendations'"
+        [attr.aria-current]="tab() === 'recommendations' ? 'page' : null"
+        (click)="tab.set('recommendations')"
+      >
+        Recomendaciones
+      </button>
+      <button
+        class="trip-detail__tab"
         [class.trip-detail__tab--active]="tab() === 'itinerary'"
         [attr.aria-current]="tab() === 'itinerary' ? 'page' : null"
         (click)="tab.set('itinerary')"
@@ -157,7 +165,11 @@
       </div>
     } @else if (tab() === 'votes') {
       <div class="trip-detail__section">
-        <app-vote-results [tripId]="trip.id" [participants]="trip.participants_count" />
+        <app-vote-results [tripId]="trip.id" />
+      </div>
+    } @else if (tab() === 'recommendations') {
+      <div class="trip-detail__section">
+        <app-recommendation-list [tripId]="trip.id" />
       </div>
     } @else {
       <div class="trip-detail__section">

@@ -27,6 +27,7 @@ export class ProposalList implements OnInit {
   proposals = signal<ProposalDto[]>([]);
   filter = signal<ProposalFilter>('all');
   showForm = signal(false);
+  editingId = signal<string | null>(null);
   loading = signal(true);
   errorMessage = signal<string | null>(null);
 
@@ -58,6 +59,11 @@ export class ProposalList implements OnInit {
     this.showForm.set(false);
   }
 
+  onEdited(proposal: ProposalDto): void {
+    this.replace(proposal);
+    this.editingId.set(null);
+  }
+
   replace(updated: ProposalDto): void {
     this.proposals.update((list) => list.map((p) => (p.id === updated.id ? updated : p)));
   }
@@ -79,9 +85,16 @@ export class ProposalList implements OnInit {
     return tagLabels[tag] ?? tag;
   }
 
+  // one message for all the diets without info
+  missingInfo(proposal: ProposalDto): string {
+    const diets = proposal.incompatible_diets.map((d) => this.dietLabel(d.tag).toLowerCase());
+    const names =
+      diets.length > 1 ? `${diets.slice(0, -1).join(', ')} y ${diets.at(-1)}` : diets[0];
+    const people = proposal.affected_people;
+    return `Sin información - confirmar opciones ${names} (${people} ${people === 1 ? 'persona' : 'personas'})`;
+  }
+
   mapsUrl(proposal: ProposalDto): string | null {
-    return proposal.location_lat !== null && proposal.location_lon !== null
-      ? Places.googleMapsUrl(proposal.location_lat, proposal.location_lon)
-      : null;
+    return proposal.location ? Places.googleMapsPlaceUrl(proposal.location) : null;
   }
 }

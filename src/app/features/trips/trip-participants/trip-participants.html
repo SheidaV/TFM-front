@@ -1,6 +1,6 @@
 <article class="trip-participants">
   <div class="trip-participants__heading">
-    <h2 class="trip-participants__title">El grupo · {{ participants().length }}</h2>
+    <h2 class="trip-participants__title">El grupo · {{ accepted() }}</h2>
     @if (!isOwner()) {
       <button class="btn btn--danger btn--small" (click)="leave()">Salir del viaje</button>
     }
@@ -51,7 +51,10 @@
         >
           {{ participant.role === 'owner' ? 'Organizador' : 'Participante' }}
         </span>
-        @if (isOwner() && participant.role !== 'owner') {
+        @if (participant.status === 'pending') {
+          <span class="trip-participants__pending">Invitación pendiente</span>
+        }
+        @if (isOwner() && participant.role !== 'owner' && participant.status === 'accepted') {
           <label class="trip-participants__permission">
             <input
               type="checkbox"

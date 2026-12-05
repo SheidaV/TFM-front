@@ -1,14 +1,8 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, input, output, signal } from '@angular/core';
-import { ProposalDto, proposalStatusLabels, VoteValue } from '../../../core/models/proposal.dto';
+import { ProposalDto, VoteValue } from '../../../core/models/proposal.dto';
 import { Votes } from '../../../core/services/votes';
 import { getErrorMessage } from '../../../core/utils/api-error';
-
-interface VoteOption {
-  value: VoteValue;
-  icon: string;
-  label: string;
-}
 
 @Component({
   imports: [DecimalPipe],
@@ -20,12 +14,14 @@ export class ProposalVote {
   proposal = input.required<ProposalDto>();
   changed = output<ProposalDto>();
 
-  options: VoteOption[] = [
-    { value: 1, icon: '👎', label: 'En contra' },
-    { value: 3, icon: '😐', label: 'Me da igual' },
-    { value: 5, icon: '👍', label: 'A favor' },
-  ];
-  statusLabels = proposalStatusLabels;
+  values: VoteValue[] = [1, 2, 3, 4, 5];
+  labels: Record<VoteValue, string> = {
+    1: 'Nada',
+    2: 'Poco',
+    3: 'Me da igual',
+    4: 'Bastante',
+    5: 'Mucho',
+  };
   sending = signal(false);
   errorMessage = signal<string | null>(null);
 

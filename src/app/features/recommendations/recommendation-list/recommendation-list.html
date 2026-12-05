@@ -1,0 +1,42 @@
+<section class="recommendation-list">
+  @if (errorMessage()) {
+    <div class="alert alert--error">{{ errorMessage() }}</div>
+  }
+
+  @if (loading()) {
+    <p class="recommendation-list__empty">Cargando recomendaciones...</p>
+  } @else {
+    <ol class="recommendation-list__ranking">
+      @for (item of recommendations(); track item.proposal_id; let i = $index) {
+        <li class="recommendation-card" [class.recommendation-card--warning]="!item.compatible">
+          <div class="recommendation-card__header">
+            <span class="recommendation-card__position">{{ i + 1 }}</span>
+            <div class="recommendation-card__info">
+              <strong class="recommendation-card__title">{{ item.title }}</strong>
+              <span class="recommendation-card__type">{{ typeLabels[item.type] }}</span>
+            </div>
+            @if (item.score !== null) {
+              <span class="recommendation-card__score">{{ item.score }}<small>/100</small></span>
+            } @else {
+              <span class="recommendation-card__type">Sin datos suficientes</span>
+            }
+          </div>
+
+          @if (item.warning) {
+            <p class="recommendation-card__warning" role="note">{{ item.warning }}</p>
+          }
+
+          <ul class="recommendation-card__reasons">
+            @for (criterion of item.criteria; track criterion.key) {
+              @if (criterion.value !== null) {
+                <li class="recommendation-card__reason">{{ criterion.explanation }}</li>
+              }
+            }
+          </ul>
+        </li>
+      } @empty {
+        <p class="recommendation-list__empty">Todavía no hay propuestas que recomendar.</p>
+      }
+    </ol>
+  }
+</section>

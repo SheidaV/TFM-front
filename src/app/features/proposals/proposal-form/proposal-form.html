@@ -1,5 +1,5 @@
 <form class="proposal-form" [formGroup]="proposalForm" (ngSubmit)="save()">
-  <h2 class="proposal-form__title">Nueva propuesta</h2>
+  <h2 class="proposal-form__title">{{ proposal() ? 'Editar propuesta' : 'Nueva propuesta' }}</h2>
 
   @if (errorMessage()) {
     <div class="alert alert--error proposal-form__alert">{{ errorMessage() }}</div>
@@ -135,6 +135,8 @@
 
   <div class="proposal-form__actions">
     <button class="btn btn--outline" type="button" (click)="cancelled.emit()">Cancelar</button>
-    <button class="btn" type="submit" [disabled]="saving()">Añadir propuesta</button>
+    <button class="btn" type="submit" [disabled]="saving()">
+      {{ proposal() ? 'Guardar cambios' : 'Añadir propuesta' }}
+    </button>
   </div>
 </form>

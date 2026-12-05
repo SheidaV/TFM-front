@@ -1,4 +1,4 @@
-import { Component, input, OnInit, output, signal } from '@angular/core';
+import { Component, computed, input, OnInit, output, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Auth } from '../../../core/auth/auth';
@@ -18,6 +18,7 @@ export class TripParticipants implements OnInit {
   changed = output<void>();
 
   participants = signal<ParticipantDto[]>([]);
+  accepted = computed(() => this.participants().filter((p) => p.status === 'accepted').length);
   errorMessage = signal<string | null>(null);
   successMessage = signal<string | null>(null);
   inviting = signal(false);
@@ -65,7 +66,9 @@ export class TripParticipants implements OnInit {
         this.identifier.value.trim(),
       );
       this.participants.update((list) => [...list, participant]);
-      this.successMessage.set(`${participant.name} ya forma parte del viaje`);
+      this.successMessage.set(
+        `Invitación enviada a ${participant.name}. Entrará en el viaje cuando la acepte.`,
+      );
       this.identifier.reset();
       this.changed.emit();
     } catch (error) {

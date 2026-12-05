@@ -1,1 +1,34 @@
-<p>notifications works!</p>
+<section class="notifications">
+  <h1 class="notifications__title">Notificaciones</h1>
+
+  @if (errorMessage()) {
+    <div class="alert alert--error notifications__alert">{{ errorMessage() }}</div>
+  }
+  @if (successMessage()) {
+    <div class="alert alert--success notifications__alert">{{ successMessage() }}</div>
+  }
+
+  <h2 class="notifications__subtitle">Invitaciones a viajes</h2>
+  @if (loading()) {
+    <p class="notifications__empty">Cargando...</p>
+  } @else {
+    @for (invitation of invitations(); track invitation.trip_id) {
+      <article class="notifications__item">
+        <div class="notifications__info">
+          <strong class="notifications__trip">{{ invitation.trip_name }}</strong>
+          <span class="notifications__meta">
+            {{ invitation.destination }} · {{ invitation.start_date | date: 'd MMM' }} –
+            {{ invitation.end_date | date: 'd MMM y' }}
+          </span>
+          <span class="notifications__meta">Te invita {{ invitation.invited_by }}</span>
+        </div>
+        <div class="notifications__actions">
+          <button class="btn btn--small" (click)="accept(invitation)">Aceptar</button>
+          <button class="btn btn--danger btn--small" (click)="reject(invitation)">Rechazar</button>
+        </div>
+      </article>
+    } @empty {
+      <p class="notifications__empty">No tienes invitaciones pendientes.</p>
+    }
+  }
+</section>

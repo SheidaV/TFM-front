@@ -5,10 +5,19 @@
 
   @if (loggedIn()) {
     <div class="topbar__actions">
-      <button class="topbar__icon-button" aria-label="Notificaciones">♧</button>
-      <span class="topbar__badge">2</span>
-      <span class="topbar__avatar">{{ initials }}</span>
-      <strong class="topbar__user-name">{{ user()?.name }} {{ user()?.surname }}</strong>
+      <a
+        class="topbar__icon-button"
+        routerLink="/notifications"
+        [attr.aria-label]="'Notificaciones: ' + pendingInvitations() + ' invitaciones pendientes'"
+        >♧</a
+      >
+      @if (pendingInvitations() > 0) {
+        <span class="topbar__badge" aria-hidden="true">{{ pendingInvitations() }}</span>
+      }
+      <a class="topbar__profile" routerLink="/profile" aria-label="Mi perfil">
+        <span class="topbar__avatar">{{ initials }}</span>
+        <strong class="topbar__user-name">{{ user()?.name }} {{ user()?.surname }}</strong>
+      </a>
       <button class="btn btn--outline btn--small" (click)="logout()">Cerrar sesión</button>
     </div>
   } @else {

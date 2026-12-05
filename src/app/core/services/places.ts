@@ -66,4 +66,9 @@ export class Places {
   static googleMapsUrl(lat: number, lon: number): string {
     return `https://www.google.com/maps/search/?api=1&query=${lat},${lon}`;
   }
+
+  // searching by name opens the place card (photos, hours, menu)
+  static googleMapsPlaceUrl(name: string): string {
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(name)}`;
+  }
 }

@@ -8,8 +8,7 @@
       }
       @if (isEmpty()) {
         <p class="itinerary__note">
-          Todavía no hay propuestas aceptadas. Cuando el grupo vote a favor de alguna, podrás
-          añadirla aquí.
+          Todavía no hay propuestas. Cuando el grupo añada alguna, podrás programarla aquí.
         </p>
       }
 
@@ -33,9 +32,6 @@
                     · {{ item.proposal.location }}
                   }
                 </span>
-                @if (item.proposal.status !== 'accepted') {
-                  <span class="itinerary__warning">Ya no está aceptada en las votaciones</span>
-                }
               </div>
               @if (itinerary.can_edit) {
                 <div class="itinerary__actions">
@@ -94,7 +90,8 @@
       }
 
       <div class="itinerary__panel">
-        <h3 class="itinerary__panel-title">Aceptadas por programar</h3>
+        <h3 class="itinerary__panel-title">Propuestas por programar</h3>
+        <p class="itinerary__note">Ordenadas por la valoración del grupo.</p>
         @for (proposal of available(); track proposal.id) {
           <div class="itinerary__available">
             <div class="itinerary__info">
@@ -110,7 +107,7 @@
             }
           </div>
         } @empty {
-          <p class="itinerary__note">No hay propuestas aceptadas pendientes de programar.</p>
+          <p class="itinerary__note">No quedan propuestas por programar.</p>
         }
       </div>
     </aside>
