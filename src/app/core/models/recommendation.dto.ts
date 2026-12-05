@@ -9,5 +9,5 @@ export interface RecommendationDto {
   // false if a diet restriction of the group is not confirmed
   compatible: boolean;
   warning: string | null;
-  criteria: { key: string; value: number | null; explanation: string }[];
+  criteria: { key: string; weight: number; value: number | null; explanation: string }[];
 }

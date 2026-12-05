@@ -24,7 +24,9 @@ describe('RecommendationList', () => {
         compatible: false,
         warning:
           'Sin información sobre: sin gluten. Contacta con el establecimiento antes de elegirlo.',
-        criteria: [{ key: 'votes', value: 0.8, explanation: 'Media de 4,2 sobre 5 (4 votos)' }],
+        criteria: [
+          { key: 'votes', weight: 0.5, value: 0.8, explanation: 'Media de 4,2 sobre 5 (4 votos)' },
+        ],
       },
     ]);
     await fixture.whenStable();

@@ -31,6 +31,12 @@ function datesInOrder(group: AbstractControl): ValidationErrors | null {
   return start && end && end < start ? { datesOrder: true } : null;
 }
 
+// new trips cannot start in the past
+function notPast(control: AbstractControl): ValidationErrors | null {
+  const today = formatDate(new Date(), 'yyyy-MM-dd', 'en');
+  return control.value && control.value < today ? { past: true } : null;
+}
+
 @Component({
   imports: [ReactiveFormsModule, RouterLink, PlaceAutocomplete],
   selector: 'app-trip-form',
@@ -46,6 +52,7 @@ export class TripForm implements OnInit {
   tripForm: FormGroup<TripFormModel>;
 
   tripId: string | null = null;
+  today = formatDate(new Date(), 'yyyy-MM-dd', 'en');
   // old trips without coordinates
   oldDestination = signal<string | null>(null);
   isValidForm = signal<boolean | null>(null);
@@ -111,6 +118,8 @@ export class TripForm implements OnInit {
   async ngOnInit() {
     this.tripId = this.route.snapshot.paramMap.get('id');
     if (!this.tripId) {
+      this.start_date.addValidators(notPast);
+      this.start_date.updateValueAndValidity();
       return;
     }
 

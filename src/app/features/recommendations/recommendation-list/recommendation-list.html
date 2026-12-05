@@ -6,6 +6,15 @@
   @if (loading()) {
     <p class="recommendation-list__empty">Cargando recomendaciones...</p>
   } @else {
+    <details class="recommendation-list__help">
+      <summary>¿Cómo se calcula la puntuación?</summary>
+      <p>
+        Cada propuesta recibe de 0 a 100 puntos según tres criterios: los votos del grupo (50 %), si
+        encaja con los intereses de las personas (25 %) y si su coste cabe en el presupuesto diario
+        (25 %). Si falta algún dato, ese criterio no cuenta y el resto se reparte su peso. Los
+        restaurantes que no confirman una dieta del grupo aparecen al final con un aviso.
+      </p>
+    </details>
     <ol class="recommendation-list__ranking">
       @for (item of recommendations(); track item.proposal_id; let i = $index) {
         <li class="recommendation-card" [class.recommendation-card--warning]="!item.compatible">
@@ -29,7 +38,11 @@
           <ul class="recommendation-card__reasons">
             @for (criterion of item.criteria; track criterion.key) {
               @if (criterion.value !== null) {
-                <li class="recommendation-card__reason">{{ criterion.explanation }}</li>
+                <li class="recommendation-card__reason">
+                  <b>{{ criterionLabels[criterion.key] ?? criterion.key }}</b>
+                  ({{ criterion.weight | percent }} del total):
+                  {{ criterion.value | percent: '1.0-0' }} · {{ criterion.explanation }}
+                </li>
               }
             }
           </ul>

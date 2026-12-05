@@ -1,4 +1,3 @@
-import { formatDate } from '@angular/common';
 import { Component, signal } from '@angular/core';
 import {
   FormBuilder,
@@ -33,6 +32,8 @@ export class Register {
   birth_date: FormControl<string>;
   email: FormControl<string>;
   password: FormControl<string>;
+  // not sent to the API, only checked here
+  confirmPassword: FormControl<string>;
   registerForm: FormGroup<RegisterFormModel>;
 
   isValidForm = signal<boolean | null>(null);
@@ -59,7 +60,8 @@ export class Register {
       validators: [Validators.required, Validators.minLength(3), Validators.maxLength(50)],
     });
 
-    this.birth_date = new FormControl(formatDate(new Date(), 'yyy-MM-dd', 'en'), {
+    // the picker opens in a likely year instead of today
+    this.birth_date = new FormControl('2000-01-01', {
       nonNullable: true,
       validators: [Validators.required],
     });
@@ -74,6 +76,8 @@ export class Register {
       validators: [Validators.required, Validators.minLength(8), Validators.maxLength(16)],
     });
 
+    this.confirmPassword = new FormControl('', { nonNullable: true });
+
     this.registerForm = this.formBuilder.group({
       name: this.name,
       surname: this.surname,
@@ -84,12 +88,16 @@ export class Register {
     });
   }
 
+  passwordsMatch(): boolean {
+    return this.password.value === this.confirmPassword.value;
+  }
+
   async register(): Promise<void> {
     this.isValidForm.set(false);
     this.errorMessage.set(null);
     this.successMessage.set(null);
 
-    if (this.registerForm.invalid) {
+    if (this.registerForm.invalid || !this.passwordsMatch()) {
       return;
     }
 
@@ -99,6 +107,7 @@ export class Register {
       await this.users.register(this.registerForm.getRawValue());
       this.successMessage.set('Cuenta creada correctamente. Redirigiendo al inicio de sesión...');
       this.registerForm.reset();
+      this.confirmPassword.reset();
       await new Promise((resolve) => setTimeout(resolve, 1500));
       this.router.navigateByUrl('/login');
     } catch (error) {

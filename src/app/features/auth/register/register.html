@@ -103,6 +103,17 @@
         </div>
       }
 
+      <label for="confirm_password">Confirmar contraseña</label>
+      <input
+        id="confirm_password"
+        type="password"
+        placeholder="Repite la contraseña"
+        [formControl]="confirmPassword"
+      />
+      @if (!passwordsMatch() && isValidForm() === false) {
+        <div class="form-error">Las contraseñas no coinciden</div>
+      }
+
       <button class="btn btn--block register__submit" type="submit">Crear cuenta</button>
     </form>
 

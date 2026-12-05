@@ -48,9 +48,21 @@
       <div class="trip-form__dates">
         <div>
           <label for="start_date">Fecha de inicio</label>
-          <input id="start_date" type="date" [formControl]="start_date" />
+          <input
+            id="start_date"
+            type="date"
+            [attr.min]="isEdit ? null : today"
+            [formControl]="start_date"
+          />
           @if (start_date.errors && isValidForm() === false) {
-            <div class="form-error">La fecha de inicio es obligatoria</div>
+            <div class="form-error">
+              @if (start_date.errors['required']) {
+                <div>La fecha de inicio es obligatoria</div>
+              }
+              @if (start_date.errors['past']) {
+                <div>La fecha de inicio no puede ser anterior a hoy</div>
+              }
+            </div>
           }
         </div>
         <div>

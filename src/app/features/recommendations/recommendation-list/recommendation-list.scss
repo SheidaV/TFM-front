@@ -9,6 +9,22 @@
     list-style: none;
   }
 
+  &__help {
+    margin-bottom: 12px;
+    color: $color-text-secondary;
+    font-size: 13px;
+
+    summary {
+      color: $color-primary;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    p {
+      margin: 8px 0 0;
+    }
+  }
+
   &__empty {
     color: $color-muted;
     font-size: 13px;
