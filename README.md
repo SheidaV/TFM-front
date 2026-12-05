@@ -1,3 +1,17 @@
+# WePlanet (frontend)
+
+Aplicación Angular de WePlanet. Instrucciones completas de instalación, uso y despliegue en el README de la carpeta principal del proyecto.
+
+```bash
+npm install
+ng serve -o               # http://localhost:4200
+npm test
+```
+
+La API debe estar arrancada en http://localhost:3000 (`src/environments/environment.ts`).
+
+---
+
 # WeplanetFrontend
 
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.2.4.
