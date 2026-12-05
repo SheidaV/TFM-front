@@ -38,7 +38,7 @@ export class TripMap implements OnDestroy {
       }).addTo(this.map);
 
       // circleMarker doesn't need Leaflet icon images
-      L.circleMarker(position, { radius: 9, color: '#1976d2', fillOpacity: 0.8 })
+      L.circleMarker(position, { radius: 9, color: '#1565c0', fillOpacity: 0.8 })
         .addTo(this.map)
         .bindTooltip(this.label());
     });

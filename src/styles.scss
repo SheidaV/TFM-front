@@ -23,6 +23,11 @@ a {
   cursor: pointer;
 }
 
+// links inside text are underlined, not only colored
+p a {
+  text-decoration: underline;
+}
+
 label {
   display: block;
   margin: 16px 0 8px;

@@ -1,11 +1,11 @@
 // design values
 
-// colors
-$color-primary: #1976d2;
+// colors (WCAG AA: at least 4.5:1 on the light backgrounds)
+$color-primary: #1565c0;
 $color-primary-soft: #eaf4ff;
 $color-text: #12355b;
-$color-text-secondary: #61758b;
-$color-muted: #71879e;
+$color-text-secondary: #52667c;
+$color-muted: #586c82;
 $color-white: #fff;
 $color-background: #f7fbff;
 
@@ -15,13 +15,13 @@ $color-border-input: #cbdceb;
 $color-divider: #dce8f4;
 
 // states
-$color-danger: #d32f2f;
+$color-danger: #c62828;
 $color-danger-soft: #fdeeee;
 $color-danger-border: #f2c0c0;
 $color-success: #2e7d32;
 $color-success-soft: #eaf7ee;
 $color-success-border: #b7dfc1;
-$color-warning: #a66000;
+$color-warning: #8f5300;
 $color-warning-soft: #fff1df;
 $color-finished: #28794a;
 $color-finished-soft: #e4f5ea;
