@@ -5,6 +5,8 @@ export interface ItineraryProposal {
   title: string;
   type: ProposalType;
   location: string | null;
+  location_lat: number | null;
+  location_lon: number | null;
   cost: number | null;
   average: number | null;
   votes_count: number;

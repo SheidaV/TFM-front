@@ -5,12 +5,13 @@ import { ItineraryDto, ItineraryItem, ItineraryProposal } from '../../../core/mo
 import { proposalTypeLabels } from '../../../core/models/proposal.dto';
 import { Itinerary } from '../../../core/services/itinerary';
 import { getErrorMessage } from '../../../core/utils/api-error';
+import { ItineraryMap } from '../itinerary-map/itinerary-map';
 
 // adding a proposal or editing an item
 type Editing = { kind: 'add'; proposal: ItineraryProposal } | { kind: 'edit'; item: ItineraryItem };
 
 @Component({
-  imports: [DatePipe, ReactiveFormsModule],
+  imports: [DatePipe, ItineraryMap, ReactiveFormsModule],
   selector: 'app-itinerary-view',
   styleUrl: './itinerary-view.scss',
   templateUrl: './itinerary-view.html',

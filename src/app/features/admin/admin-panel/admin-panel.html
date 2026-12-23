@@ -1,0 +1,143 @@
+<section class="admin">
+  <h1 class="admin__title">Administración</h1>
+  <p class="admin__subtitle">
+    Revisa los usuarios y los viajes de WePlanet y gestiona sus permisos.
+  </p>
+
+  <div class="admin__stats">
+    <article class="admin__stat">
+      <strong class="admin__stat-value">{{ users().length }}</strong
+      ><span class="admin__stat-label">Usuarios</span>
+    </article>
+    <article class="admin__stat">
+      <strong class="admin__stat-value">{{ adminsCount() }}</strong
+      ><span class="admin__stat-label">Administradores</span>
+    </article>
+    <article class="admin__stat">
+      <strong class="admin__stat-value">{{ blockedCount() }}</strong
+      ><span class="admin__stat-label">Bloqueados</span>
+    </article>
+    <article class="admin__stat">
+      <strong class="admin__stat-value">{{ trips().length }}</strong
+      ><span class="admin__stat-label">Viajes</span>
+    </article>
+  </div>
+
+  <nav class="admin__tabs" aria-label="Secciones de administración">
+    <button
+      class="admin__tab"
+      [class.admin__tab--active]="tab() === 'users'"
+      [attr.aria-current]="tab() === 'users' ? 'page' : null"
+      (click)="selectTab('users')"
+    >
+      Usuarios ({{ users().length }})
+    </button>
+    <button
+      class="admin__tab"
+      [class.admin__tab--active]="tab() === 'trips'"
+      [attr.aria-current]="tab() === 'trips' ? 'page' : null"
+      (click)="selectTab('trips')"
+    >
+      Viajes ({{ trips().length }})
+    </button>
+  </nav>
+
+  <label class="admin__search-label" for="admin-search">
+    {{
+      tab() === 'users'
+        ? 'Buscar por nombre, alias o correo'
+        : 'Buscar por viaje, destino o propietario'
+    }}
+  </label>
+  <input
+    id="admin-search"
+    class="admin__search"
+    type="search"
+    [value]="search()"
+    (input)="onSearch($any($event.target).value)"
+  />
+
+  <div aria-live="polite">
+    @if (errorMessage()) {
+      <div class="alert alert--error admin__alert">{{ errorMessage() }}</div>
+    }
+    @if (successMessage()) {
+      <div class="alert alert--success admin__alert">{{ successMessage() }}</div>
+    }
+  </div>
+
+  @if (loading()) {
+    <p class="admin__empty">Cargando...</p>
+  } @else if (tab() === 'users') {
+    @for (user of users(); track user.id) {
+      <article class="admin__item">
+        <div class="admin__info">
+          <strong class="admin__name">
+            {{ user.name }} {{ user.surname }}
+            @if (user.is_admin) {
+              <span class="admin__badge admin__badge--admin">Administrador</span>
+            }
+            @if (user.is_blocked) {
+              <span class="admin__badge admin__badge--blocked">Bloqueado</span>
+            }
+          </strong>
+          <span class="admin__meta">{{ user.alias }} · {{ user.email }}</span>
+          <span class="admin__meta">
+            {{ user.trips_count }} {{ user.trips_count === 1 ? 'viaje' : 'viajes' }} · alta el
+            {{ user.created_at | date: 'd MMM y' }}
+          </span>
+        </div>
+        @if (user.id === currentUserId) {
+          <span class="admin__meta">Tu cuenta</span>
+        } @else {
+          <div class="admin__actions">
+            <button class="btn btn--outline btn--small" (click)="toggleAdmin(user)">
+              {{ user.is_admin ? 'Quitar administrador' : 'Hacer administrador' }}
+            </button>
+            <button class="btn btn--outline btn--small" (click)="toggleBlocked(user)">
+              {{ user.is_blocked ? 'Desbloquear' : 'Bloquear' }}
+            </button>
+            <button
+              class="btn btn--danger btn--small"
+              [attr.aria-label]="'Eliminar a ' + user.alias"
+              (click)="deleteUser(user)"
+            >
+              Eliminar
+            </button>
+          </div>
+        }
+      </article>
+    } @empty {
+      <p class="admin__empty">No hay usuarios que coincidan con la búsqueda.</p>
+    }
+  } @else {
+    @for (trip of trips(); track trip.id) {
+      <article class="admin__item">
+        <div class="admin__info">
+          <strong class="admin__name">{{ trip.name }}</strong>
+          <span class="admin__meta">
+            {{ trip.destination }} · {{ trip.start_date | date: 'd MMM' }} –
+            {{ trip.end_date | date: 'd MMM y' }}
+          </span>
+          <span class="admin__meta">
+            Propietario: {{ trip.owner_alias }} · {{ trip.participants_count }}
+            {{ trip.participants_count === 1 ? 'participante' : 'participantes' }} ·
+            {{ trip.proposals_count }}
+            {{ trip.proposals_count === 1 ? 'propuesta' : 'propuestas' }}
+          </span>
+        </div>
+        <div class="admin__actions">
+          <button
+            class="btn btn--danger btn--small"
+            [attr.aria-label]="'Eliminar el viaje ' + trip.name"
+            (click)="deleteTrip(trip)"
+          >
+            Eliminar
+          </button>
+        </div>
+      </article>
+    } @empty {
+      <p class="admin__empty">No hay viajes que coincidan con la búsqueda.</p>
+    }
+  }
+</section>

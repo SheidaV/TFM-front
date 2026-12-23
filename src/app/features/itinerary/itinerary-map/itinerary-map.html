@@ -1,0 +1,47 @@
+<section class="itinerary-map" aria-labelledby="itinerary-map-title">
+  <h3 id="itinerary-map-title" class="itinerary-map__title">Mapa y ruta</h3>
+
+  @if (stops().length === 0) {
+    <p class="itinerary-map__note">
+      Cuando programes actividades con ubicación, aparecerán aquí con la ruta de cada día.
+    </p>
+  } @else {
+    <div class="itinerary-map__days" role="group" aria-label="Filtrar el mapa por día">
+      <button
+        class="itinerary-map__day"
+        [class.itinerary-map__day--active]="selectedDate() === null"
+        [attr.aria-pressed]="selectedDate() === null"
+        (click)="selectDay(null)"
+      >
+        Todos
+      </button>
+      @for (day of mapDays(); track day.date) {
+        <button
+          class="itinerary-map__day"
+          [class.itinerary-map__day--active]="selectedDate() === day.date"
+          [attr.aria-pressed]="selectedDate() === day.date"
+          (click)="selectDay(day.date)"
+        >
+          <span class="itinerary-map__dot" [style.background]="day.color"></span>
+          {{ day.date | date: 'EEE d' }}
+        </button>
+      }
+    </div>
+  }
+
+  <div
+    #map
+    class="itinerary-map__canvas"
+    [hidden]="stops().length === 0"
+    role="region"
+    aria-label="Mapa con las actividades del itinerario numeradas por orden"
+  ></div>
+
+  @if (unlocated() > 0) {
+    <p class="itinerary-map__note">
+      {{ unlocated() }}
+      {{ unlocated() === 1 ? 'actividad no tiene' : 'actividades no tienen' }} ubicación y no
+      {{ unlocated() === 1 ? 'aparece' : 'aparecen' }} en el mapa.
+    </p>
+  }
+</section>

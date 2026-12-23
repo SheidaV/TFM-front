@@ -11,51 +11,99 @@
         <div class="alert alert--success profile__alert">{{ successMessage() }}</div>
       }
 
-      <label for="name">Nombre</label>
-      <input id="name" type="text" [formControl]="name" />
-      @if (name.errors && isValidForm() === false) {
-        <div class="form-error">El nombre debe tener entre 2 y 100 caracteres</div>
-      }
+      <mat-form-field class="form-field" appearance="outline">
+        <mat-label>Nombre</mat-label>
+        <input matInput type="text" [formControl]="name" />
+        @if (name.errors?.['required']) {
+          <mat-error>El nombre es obligatorio</mat-error>
+        }
+        @if (name.errors?.['minlength']) {
+          <mat-error>El nombre debe tener al menos 2 caracteres</mat-error>
+        }
+        @if (name.errors?.['maxlength']) {
+          <mat-error>El nombre puede tener 100 caracteres como máximo</mat-error>
+        }
+      </mat-form-field>
 
-      <label for="surname">Apellido</label>
-      <input id="surname" type="text" [formControl]="surname" />
-      @if (surname.errors && isValidForm() === false) {
-        <div class="form-error">El apellido debe tener entre 2 y 100 caracteres</div>
-      }
+      <mat-form-field class="form-field" appearance="outline">
+        <mat-label>Apellido</mat-label>
+        <input matInput type="text" [formControl]="surname" />
+        @if (surname.errors?.['required']) {
+          <mat-error>El apellido es obligatorio</mat-error>
+        }
+        @if (surname.errors?.['minlength']) {
+          <mat-error>El apellido debe tener al menos 2 caracteres</mat-error>
+        }
+        @if (surname.errors?.['maxlength']) {
+          <mat-error>El apellido puede tener 100 caracteres como máximo</mat-error>
+        }
+      </mat-form-field>
 
-      <label for="alias">Alias</label>
-      <input id="alias" type="text" [formControl]="alias" />
-      @if (alias.errors && isValidForm() === false) {
-        <div class="form-error">El alias debe tener entre 3 y 50 caracteres</div>
-      }
+      <mat-form-field class="form-field" appearance="outline">
+        <mat-label>Alias</mat-label>
+        <input matInput type="text" [formControl]="alias" />
+        @if (alias.errors?.['required']) {
+          <mat-error>El alias es obligatorio</mat-error>
+        }
+        @if (alias.errors?.['minlength']) {
+          <mat-error>El alias debe tener al menos 3 caracteres</mat-error>
+        }
+        @if (alias.errors?.['maxlength']) {
+          <mat-error>El alias puede tener 50 caracteres como máximo</mat-error>
+        }
+      </mat-form-field>
 
-      <label for="birth_date">Fecha de nacimiento</label>
-      <input id="birth_date" type="date" [formControl]="birth_date" />
-      @if (birth_date.errors && isValidForm() === false) {
-        <div class="form-error">La fecha de nacimiento es obligatoria</div>
-      }
+      <mat-form-field class="form-field" appearance="outline">
+        <mat-label>Fecha de nacimiento</mat-label>
+        <input matInput type="date" [formControl]="birth_date" />
+        @if (birth_date.errors?.['required']) {
+          <mat-error>La fecha de nacimiento es obligatoria</mat-error>
+        }
+      </mat-form-field>
 
-      <label for="email">Correo electrónico</label>
-      <input id="email" type="email" [formControl]="email" />
-      @if (email.errors && isValidForm() === false) {
-        <div class="form-error">Escribe un correo válido</div>
-      }
+      <mat-form-field class="form-field" appearance="outline">
+        <mat-label>Correo electrónico</mat-label>
+        <input matInput type="email" [formControl]="email" />
+        @if (email.errors?.['required']) {
+          <mat-error>El correo es obligatorio</mat-error>
+        }
+        @if (email.errors?.['email']) {
+          <mat-error>El formato del correo no es válido</mat-error>
+        }
+      </mat-form-field>
 
-      <label for="password"
-        >Nueva contraseña <small class="profile__optional">opcional</small></label
-      >
-      <input
-        id="password"
-        type="password"
-        placeholder="Déjala vacía para no cambiarla"
-        autocomplete="new-password"
-        [formControl]="password"
-      />
-      @if (password.errors && isValidForm() === false) {
-        <div class="form-error">La contraseña debe tener entre 8 y 16 caracteres</div>
-      }
+      <mat-form-field class="form-field" appearance="outline">
+        <mat-label>Nueva contraseña (opcional)</mat-label>
+        <input
+          matInput
+          type="password"
+          placeholder="Déjala vacía para no cambiarla"
+          autocomplete="new-password"
+          [formControl]="password"
+        />
+        @if (password.errors?.['minlength']) {
+          <mat-error>La contraseña debe tener al menos 8 caracteres</mat-error>
+        }
+        @if (password.errors?.['maxlength']) {
+          <mat-error>La contraseña puede tener 16 caracteres como máximo</mat-error>
+        }
+      </mat-form-field>
 
-      <button class="btn btn--block profile__submit" type="submit">Guardar cambios</button>
+      <mat-form-field class="form-field" appearance="outline">
+        <mat-label>Confirmar nueva contraseña</mat-label>
+        <input
+          matInput
+          type="password"
+          placeholder="Repite la contraseña"
+          autocomplete="new-password"
+          [formControl]="confirmPassword"
+        />
+        @if (confirmPassword.errors?.['mismatch']) {
+          <mat-error>Las contraseñas no coinciden</mat-error>
+        }
+      </mat-form-field>
+
+      <button mat-flat-button class="profile__submit" type="submit">Guardar cambios</button>
     </form>
   </div>
 </section>

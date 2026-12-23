@@ -15,6 +15,10 @@
     font-weight: 700;
     letter-spacing: 0.08em;
     color: $color-muted;
+
+    &--section {
+      margin-top: 24px;
+    }
   }
 
   &__link {
@@ -42,6 +46,10 @@
 
     &__link {
       display: inline-flex;
+    }
+
+    &__label--section {
+      display: none;
     }
 
     &__link-text {

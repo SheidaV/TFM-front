@@ -14,6 +14,17 @@
     >◎ <span class="sidebar__link-text">Mi perfil</span></a
   >
 
+  @if (isAdmin()) {
+    <p class="sidebar__label sidebar__label--section">ADMINISTRACIÓN</p>
+    <a
+      class="sidebar__link"
+      routerLink="/admin"
+      routerLinkActive="sidebar__link--active"
+      aria-label="Administración"
+      >⚙ <span class="sidebar__link-text">Usuarios y viajes</span></a
+    >
+  }
+
   <div class="sidebar__current-trip">
     <!-----current trips-->
   </div>

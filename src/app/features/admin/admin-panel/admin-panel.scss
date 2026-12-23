@@ -1,0 +1,156 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+
+.admin {
+  max-width: 1000px;
+  margin: auto;
+  padding: 44px 36px;
+  color: $color-text;
+
+  &__title {
+    margin: 0 0 8px;
+    font-size: 34px;
+  }
+
+  &__subtitle {
+    margin: 0 0 24px;
+    color: $color-muted;
+  }
+
+  &__stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  &__stat {
+    display: grid;
+    gap: 4px;
+    padding: 18px;
+    border: 1px solid $color-border;
+    border-radius: $radius;
+    background: $color-white;
+    box-shadow: $shadow-card;
+  }
+
+  &__stat-value {
+    font-size: 26px;
+  }
+
+  &__stat-label {
+    color: $color-muted;
+    font-size: 13px;
+  }
+
+  &__tabs {
+    display: flex;
+    gap: 32px;
+    padding: 0 4px 16px;
+    border-bottom: 1px solid $color-divider;
+  }
+
+  &__tab {
+    margin-bottom: -17px;
+    padding: 0 0 17px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: none;
+    color: $color-muted;
+    font: inherit;
+    cursor: pointer;
+
+    &--active {
+      border-bottom-color: $color-primary;
+      color: $color-primary;
+      font-weight: 700;
+    }
+  }
+
+  &__search-label {
+    margin-top: 24px;
+  }
+
+  &__search {
+    margin-bottom: 20px;
+    background: $color-white;
+  }
+
+  &__alert {
+    margin-bottom: 16px;
+  }
+
+  &__item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 12px;
+    padding: 18px;
+    border: 1px solid $color-border;
+    border-radius: 8px;
+    background: $color-white;
+  }
+
+  &__info {
+    display: grid;
+    gap: 4px;
+  }
+
+  &__name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 16px;
+  }
+
+  &__badge {
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+
+    &--admin {
+      background: $color-owner-soft;
+      color: $color-owner;
+    }
+
+    &--blocked {
+      background: $color-danger-soft;
+      color: $color-danger;
+    }
+  }
+
+  &__meta,
+  &__empty {
+    color: $color-muted;
+    font-size: 13px;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  @include tablet {
+    &__stats {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @include mobile {
+    padding: 28px 16px;
+
+    &__item {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    &__actions {
+      justify-content: flex-start;
+    }
+  }
+}

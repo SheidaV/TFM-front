@@ -6,6 +6,9 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 import { Router, RouterLink } from '@angular/router';
 import { Auth } from '../../../core/auth/auth';
 import { getErrorMessage } from '../../../core/utils/api-error';
@@ -16,7 +19,7 @@ type LoginFormModel = {
 };
 
 @Component({
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, MatFormFieldModule, MatInputModule, MatButtonModule],
   selector: 'app-login',
   styleUrl: './login.scss',
   templateUrl: './login.html',
@@ -26,7 +29,6 @@ export class Login {
   password: FormControl<string>;
   loginForm: FormGroup<LoginFormModel>;
 
-  isValidForm = signal<boolean | null>(null);
   errorMessage = signal<string | null>(null);
 
   constructor(
@@ -51,14 +53,11 @@ export class Login {
   }
 
   async login(): Promise<void> {
-    this.isValidForm.set(false);
     this.errorMessage.set(null);
 
     if (this.loginForm.invalid) {
       return;
     }
-
-    this.isValidForm.set(true);
 
     try {
       await this.auth.login(this.loginForm.getRawValue());

@@ -20,6 +20,8 @@ describe('ItineraryView', () => {
       title: 'Alhambra',
       type: 'activity' as const,
       location: null,
+      location_lat: null,
+      location_lon: null,
       cost: null,
       average: 4,
       votes_count: 2,

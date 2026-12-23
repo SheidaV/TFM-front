@@ -80,11 +80,6 @@
     border-radius: $radius;
     background: $color-white;
     box-shadow: $shadow-card;
-
-    // more spacing than other forms
-    label {
-      margin-top: 18px;
-    }
   }
 
   &__card-title {
@@ -102,7 +97,8 @@
   }
 
   &__submit {
-    margin-top: 24px;
+    width: 100%;
+    margin-top: 8px;
   }
 
   &__note {

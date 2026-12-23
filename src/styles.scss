@@ -1,4 +1,5 @@
 @use 'variables' as *;
+@use 'material-theme';
 
 // global styles, BEM naming
 
@@ -28,14 +29,15 @@ p a {
   text-decoration: underline;
 }
 
-label {
+// Material fields have their own label and input styles
+label:not(.mdc-floating-label) {
   display: block;
   margin: 16px 0 8px;
   font-weight: 650;
   font-size: 13px;
 }
 
-input:not([type='checkbox'], [type='radio']) {
+input:not([type='checkbox'], [type='radio'], .mat-mdc-input-element) {
   width: 100%;
   padding: 14px;
   border: 1px solid $color-border-input;

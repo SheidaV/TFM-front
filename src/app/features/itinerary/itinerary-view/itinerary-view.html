@@ -52,6 +52,8 @@
     </div>
 
     <aside class="itinerary__side">
+      <app-itinerary-map [days]="itinerary.days" />
+
       @if (editing(); as current) {
         <form class="itinerary__panel" [formGroup]="slotForm" (ngSubmit)="save()">
           <h3 class="itinerary__panel-title">

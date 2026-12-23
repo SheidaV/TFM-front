@@ -6,6 +6,9 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 import { Users } from '../../core/services/users';
 import { getErrorMessage } from '../../core/utils/api-error';
 
@@ -19,7 +22,7 @@ type ProfileFormModel = {
 };
 
 @Component({
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatButtonModule],
   selector: 'app-profile',
   styleUrl: './profile.scss',
   templateUrl: './profile.html',
@@ -31,9 +34,10 @@ export class Profile implements OnInit {
   birth_date: FormControl<string>;
   email: FormControl<string>;
   password: FormControl<string>;
+  // not sent to the API, only checked here
+  confirmPassword: FormControl<string>;
   profileForm: FormGroup<ProfileFormModel>;
 
-  isValidForm = signal<boolean | null>(null);
   errorMessage = signal<string | null>(null);
   successMessage = signal<string | null>(null);
 
@@ -63,6 +67,12 @@ export class Profile implements OnInit {
       nonNullable: true,
       validators: [Validators.minLength(8), Validators.maxLength(16)],
     });
+    this.confirmPassword = new FormControl('', {
+      nonNullable: true,
+      validators: [
+        (control) => (control.value === this.password.value ? null : { mismatch: true }),
+      ],
+    });
 
     this.profileForm = this.formBuilder.group({
       name: this.name,
@@ -90,19 +100,20 @@ export class Profile implements OnInit {
   }
 
   async updateUser(): Promise<void> {
-    this.isValidForm.set(false);
     this.errorMessage.set(null);
     this.successMessage.set(null);
 
-    if (this.profileForm.invalid) {
+    this.confirmPassword.updateValueAndValidity();
+    if (this.profileForm.invalid || this.confirmPassword.invalid) {
+      this.confirmPassword.markAsTouched();
       return;
     }
-    this.isValidForm.set(true);
 
     const { password, ...data } = this.profileForm.getRawValue();
     try {
       await this.users.updateMe(password ? { ...data, password } : data);
       this.password.reset();
+      this.confirmPassword.reset();
       this.successMessage.set('Perfil actualizado correctamente.');
     } catch (error) {
       this.errorMessage.set(getErrorMessage(error));

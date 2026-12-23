@@ -6,6 +6,9 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 import { Router, RouterLink } from '@angular/router';
 import { Users } from '../../../core/services/users';
 import { getErrorMessage } from '../../../core/utils/api-error';
@@ -20,7 +23,7 @@ type RegisterFormModel = {
 };
 
 @Component({
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, MatFormFieldModule, MatInputModule, MatButtonModule],
   selector: 'app-register',
   styleUrl: './register.scss',
   templateUrl: './register.html',
@@ -36,7 +39,6 @@ export class Register {
   confirmPassword: FormControl<string>;
   registerForm: FormGroup<RegisterFormModel>;
 
-  isValidForm = signal<boolean | null>(null);
   errorMessage = signal<string | null>(null);
   successMessage = signal<string | null>(null);
 
@@ -76,7 +78,12 @@ export class Register {
       validators: [Validators.required, Validators.minLength(8), Validators.maxLength(16)],
     });
 
-    this.confirmPassword = new FormControl('', { nonNullable: true });
+    this.confirmPassword = new FormControl('', {
+      nonNullable: true,
+      validators: [
+        (control) => (control.value === this.password.value ? null : { mismatch: true }),
+      ],
+    });
 
     this.registerForm = this.formBuilder.group({
       name: this.name,
@@ -88,26 +95,20 @@ export class Register {
     });
   }
 
-  passwordsMatch(): boolean {
-    return this.password.value === this.confirmPassword.value;
-  }
-
   async register(): Promise<void> {
-    this.isValidForm.set(false);
     this.errorMessage.set(null);
     this.successMessage.set(null);
 
-    if (this.registerForm.invalid || !this.passwordsMatch()) {
+    // the password may have changed after the confirmation
+    this.confirmPassword.updateValueAndValidity();
+    if (this.registerForm.invalid || this.confirmPassword.invalid) {
+      this.confirmPassword.markAsTouched();
       return;
     }
-
-    this.isValidForm.set(true);
 
     try {
       await this.users.register(this.registerForm.getRawValue());
       this.successMessage.set('Cuenta creada correctamente. Redirigiendo al inicio de sesión...');
-      this.registerForm.reset();
-      this.confirmPassword.reset();
       await new Promise((resolve) => setTimeout(resolve, 1500));
       this.router.navigateByUrl('/login');
     } catch (error) {

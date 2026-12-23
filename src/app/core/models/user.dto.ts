@@ -15,4 +15,5 @@ export interface UserDto {
   birth_date: string;
   email: string;
   is_admin: boolean;
+  is_blocked: boolean;
 }

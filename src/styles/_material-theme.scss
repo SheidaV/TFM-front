@@ -1,0 +1,50 @@
+@use '@angular/material' as mat;
+@use 'variables' as *;
+
+// Angular Material theme, adapted to the app colors
+// used in the user forms (login, register, profile) and the admin panel
+
+html {
+  color-scheme: light;
+
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$azure-palette,
+        theme-type: light,
+      ),
+      typography: (
+        plain-family: 'Inter, Arial, sans-serif',
+        brand-family: 'Inter, Arial, sans-serif',
+      ),
+      density: 0,
+    )
+  );
+
+  // same colors and shapes as the custom components
+  @include mat.theme-overrides(
+    (
+      primary: $color-primary,
+      on-primary: $color-white,
+      primary-container: $color-primary-soft,
+      error: $color-danger,
+      surface: $color-white,
+      on-surface: $color-text,
+      on-surface-variant: $color-text-secondary,
+      outline: $color-border-input,
+      corner-extra-small: $radius-small,
+    )
+  );
+  @include mat.button-overrides(
+    (
+      filled-container-shape: $radius-small,
+      outlined-container-shape: $radius-small,
+      text-container-shape: $radius-small,
+    )
+  );
+}
+
+// full-width fields in the forms
+.mat-mdc-form-field.form-field {
+  width: 100%;
+}
