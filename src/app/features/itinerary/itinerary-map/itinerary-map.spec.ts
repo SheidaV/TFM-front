@@ -7,6 +7,7 @@ function item(id: string, start: string, lat: number | null, lon: number | null)
     id,
     start_time: start,
     end_time: '23:00',
+    end_date: null,
     proposal: {
       id: `p-${id}`,
       title: `Actividad ${id}`,

@@ -4,6 +4,12 @@ import { proposalTypeLabels } from '../../../core/models/proposal.dto';
 import { RecommendationDto } from '../../../core/models/recommendation.dto';
 import { Recommendations } from '../../../core/services/recommendations';
 import { getErrorMessage } from '../../../core/utils/api-error';
+import {
+  distanceKm,
+  formatKm,
+  travelMode,
+  travelModeLabels,
+} from '../../../core/utils/sustainability';
 
 @Component({
   imports: [PercentPipe],
@@ -13,6 +19,9 @@ import { getErrorMessage } from '../../../core/utils/api-error';
 })
 export class RecommendationList implements OnInit {
   tripId = input.required<string>();
+  destinationLat = input<number | null>(null);
+  destinationLon = input<number | null>(null);
+  destinationLabel = input('el destino');
 
   recommendations = signal<RecommendationDto[]>([]);
   loading = signal(true);
@@ -23,6 +32,17 @@ export class RecommendationList implements OnInit {
     interests: 'Intereses',
     budget: 'Presupuesto',
   };
+
+  sustainability(item: RecommendationDto): string | null {
+    const km = distanceKm(
+      { lat: item.location_lat, lon: item.location_lon },
+      { lat: this.destinationLat(), lon: this.destinationLon() },
+    );
+    if (km === null) {
+      return null;
+    }
+    return `A ${formatKm(km)} del centro de ${this.destinationLabel().split(',')[0]}: se puede llegar ${travelModeLabels[travelMode(km)]}.`;
+  }
 
   constructor(private recommendationsService: Recommendations) {}
 

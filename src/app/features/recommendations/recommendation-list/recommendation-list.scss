@@ -101,4 +101,13 @@
     color: $color-text-secondary;
     font-size: 13px;
   }
+
+  &__sustainability {
+    margin: 10px 0 0;
+    padding: 8px 10px;
+    border-radius: $radius-small;
+    background: $color-success-soft;
+    color: $color-success;
+    font-size: 13px;
+  }
 }

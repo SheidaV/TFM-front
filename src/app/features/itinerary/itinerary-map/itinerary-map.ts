@@ -13,6 +13,7 @@ import {
 } from '@angular/core';
 import * as L from 'leaflet';
 import { ItineraryDay } from '../../../core/models/itinerary.dto';
+import { formatSlot } from '../../../core/utils/itinerary-slot';
 
 export interface MapStop {
   date: string;
@@ -49,7 +50,7 @@ export class ItineraryMap implements OnDestroy {
           date: day.date,
           order: index + 1,
           title: item.proposal.title,
-          time: `${item.start_time} – ${item.end_time}`,
+          time: formatSlot(item),
           lat: item.proposal.location_lat!,
           lon: item.proposal.location_lon!,
         })),

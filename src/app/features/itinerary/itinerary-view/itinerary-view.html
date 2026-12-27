@@ -21,9 +21,19 @@
             }
           </h3>
 
-          @for (item of day.items; track item.id) {
+          @for (item of ongoing(day); track item.id) {
+            <p class="itinerary__ongoing">
+              Continúa: <strong>{{ item.proposal.title }}</strong> (hasta el
+              {{ formatDay(item.end_date!) }}, {{ item.end_time }})
+            </p>
+          }
+
+          @for (item of day.items; track item.id; let i = $index) {
+            @if (i > 0) {
+              <p class="itinerary__leg">↓ {{ leg(day.items[i - 1], item) }}</p>
+            }
             <div class="itinerary__item">
-              <span class="itinerary__time">{{ item.start_time }} – {{ item.end_time }}</span>
+              <span class="itinerary__time">{{ formatSlot(item) }}</span>
               <div class="itinerary__info">
                 <strong class="itinerary__title">{{ item.proposal.title }}</strong>
                 <span class="itinerary__meta">
@@ -45,7 +55,12 @@
               }
             </div>
           } @empty {
-            <p class="itinerary__free">Día libre</p>
+            @if (ongoing(day).length === 0) {
+              <p class="itinerary__free">Día libre</p>
+            }
+          }
+          @if (dayRoute(day); as route) {
+            <p class="itinerary__route">🌱 {{ route }}</p>
           }
         </article>
       }
@@ -64,20 +79,48 @@
             <div class="alert alert--error itinerary__alert">{{ errorMessage() }}</div>
           }
 
-          <label for="slot-date">Día</label>
-          <select id="slot-date" class="itinerary__select" [formControl]="date">
+          <label for="slot-date">{{ multiDay() ? 'Día de inicio' : 'Día' }}</label>
+          <select
+            id="slot-date"
+            class="itinerary__select"
+            [formControl]="date"
+            (change)="onStartDateChange()"
+          >
             @for (day of tripDays(); track day.date) {
               <option [value]="day.date">{{ day.date | date: 'EEEE d MMM' }}</option>
             }
           </select>
 
+          @if (!isLastDay()) {
+            <label class="itinerary__check">
+              <input
+                #multi
+                type="checkbox"
+                [checked]="multiDay()"
+                (change)="setMultiDay(multi.checked)"
+              />
+              Dura varios días
+            </label>
+          }
+
+          @if (multiDay()) {
+            <label for="slot-end-date">Día de fin</label>
+            <select id="slot-end-date" class="itinerary__select" [formControl]="endDate">
+              @for (day of tripDays(); track day.date) {
+                @if (day.date > date.value) {
+                  <option [value]="day.date">{{ day.date | date: 'EEEE d MMM' }}</option>
+                }
+              }
+            </select>
+          }
+
           <div class="itinerary__times">
             <div>
-              <label for="slot-start">Inicio</label>
+              <label for="slot-start">Hora de inicio</label>
               <input id="slot-start" type="time" [formControl]="startTime" />
             </div>
             <div>
-              <label for="slot-end">Fin</label>
+              <label for="slot-end">Hora de fin</label>
               <input id="slot-end" type="time" [formControl]="endTime" />
             </div>
           </div>

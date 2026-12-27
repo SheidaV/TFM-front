@@ -4,6 +4,8 @@ export interface RecommendationDto {
   proposal_id: string;
   title: string;
   type: ProposalType;
+  location_lat: number | null;
+  location_lon: number | null;
   // null = not enough data
   score: number | null;
   // false if a diet restriction of the group is not confirmed

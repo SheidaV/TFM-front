@@ -13,6 +13,26 @@
     gap: 14px;
   }
 
+  &__leg {
+    margin: 2px 0 2px 12px;
+    color: $color-muted;
+    font-size: 12px;
+  }
+
+  &__ongoing {
+    margin: 0 0 10px;
+    padding: 8px 10px;
+    border-radius: $radius-small;
+    background: $color-primary-soft;
+    font-size: 13px;
+  }
+
+  &__route {
+    margin: 12px 0 0;
+    color: $color-success;
+    font-size: 13px;
+  }
+
   &__note,
   &__free {
     margin: 0;
@@ -124,6 +144,15 @@
     border-radius: $radius-small;
     background: $color-white;
     font: inherit;
+  }
+
+  &__check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 12px 0 0;
+    font-weight: 400;
+    cursor: pointer;
   }
 
   &__times {

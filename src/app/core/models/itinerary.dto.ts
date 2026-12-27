@@ -16,6 +16,7 @@ export interface ItineraryItem {
   id: string;
   start_time: string;
   end_time: string;
+  end_date: string | null;
   proposal: ItineraryProposal;
 }
 
@@ -35,4 +36,5 @@ export interface ItinerarySlot {
   date: string;
   start_time: string;
   end_time: string;
+  end_date: string | null;
 }

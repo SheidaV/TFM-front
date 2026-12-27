@@ -1,10 +1,22 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, input, OnInit, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ItineraryDto, ItineraryItem, ItineraryProposal } from '../../../core/models/itinerary.dto';
+import {
+  ItineraryDay,
+  ItineraryDto,
+  ItineraryItem,
+  ItineraryProposal,
+} from '../../../core/models/itinerary.dto';
 import { proposalTypeLabels } from '../../../core/models/proposal.dto';
 import { Itinerary } from '../../../core/services/itinerary';
 import { getErrorMessage } from '../../../core/utils/api-error';
+import { formatDay, formatSlot, ongoingItems } from '../../../core/utils/itinerary-slot';
+import {
+  distanceKm,
+  formatKm,
+  travelMode,
+  travelModeLabels,
+} from '../../../core/utils/sustainability';
 import { ItineraryMap } from '../itinerary-map/itinerary-map';
 
 // adding a proposal or editing an item
@@ -25,6 +37,8 @@ export class ItineraryView implements OnInit {
   saving = signal(false);
 
   typeLabels = proposalTypeLabels;
+  formatDay = formatDay;
+  formatSlot = formatSlot;
   // accepted proposals not scheduled yet
   available = computed(() => this.itinerary()?.available ?? []);
 
@@ -39,15 +53,67 @@ export class ItineraryView implements OnInit {
   });
 
   date = new FormControl('', { nonNullable: true, validators: [Validators.required] });
+  multiDay = signal(false);
+  endDate = new FormControl('', { nonNullable: true, validators: [Validators.required] });
   startTime = new FormControl('10:00', { nonNullable: true, validators: [Validators.required] });
   endTime = new FormControl('11:00', { nonNullable: true, validators: [Validators.required] });
   slotForm = new FormGroup({
     date: this.date,
+    end_date: this.endDate,
     start_time: this.startTime,
     end_time: this.endTime,
   });
 
   constructor(private itineraryService: Itinerary) {}
+
+  ongoing(day: ItineraryDay): ItineraryItem[] {
+    return ongoingItems(this.itinerary()?.days ?? [], day.date);
+  }
+
+  onStartDateChange(): void {
+    if (this.endDate.value <= this.date.value) {
+      this.setMultiDay(this.multiDay());
+    }
+  }
+
+  setMultiDay(multiDay: boolean): void {
+    const nextDay = this.tripDays().find((day) => day.date > this.date.value)?.date;
+    this.multiDay.set(multiDay && !!nextDay);
+    this.endDate.setValue((this.multiDay() && nextDay) || this.date.value);
+  }
+
+  isLastDay(): boolean {
+    return this.date.value === this.tripDays().at(-1)?.date;
+  }
+
+  leg(previous: ItineraryItem, next: ItineraryItem): string {
+    const km = this.legKm(previous, next);
+    return km === null
+      ? 'Sin información de distancia'
+      : `${formatKm(km)} · ${travelModeLabels[travelMode(km)]}`;
+  }
+
+  dayRoute(day: ItineraryDay): string | null {
+    if (day.items.length < 2) {
+      return null;
+    }
+    const legs = day.items.slice(1).map((item, index) => this.legKm(day.items[index], item));
+    const known = legs.filter((km): km is number => km !== null);
+    if (known.length === 0) {
+      return 'Recorrido del día: sin información de ubicación.';
+    }
+    const total = formatKm(known.reduce((sum, km) => sum + km, 0));
+    return known.length === legs.length
+      ? `Recorrido del día: ${total} en línea recta.`
+      : `Recorrido del día: al menos ${total}; faltan ubicaciones.`;
+  }
+
+  private legKm(previous: ItineraryItem, next: ItineraryItem): number | null {
+    return distanceKm(
+      { lat: previous.proposal.location_lat, lon: previous.proposal.location_lon },
+      { lat: next.proposal.location_lat, lon: next.proposal.location_lon },
+    );
+  }
 
   async ngOnInit() {
     try {
@@ -59,17 +125,26 @@ export class ItineraryView implements OnInit {
 
   startAdd(proposal: ItineraryProposal): void {
     this.errorMessage.set(null);
+    const date = this.tripDays()[0]?.date ?? '';
     this.slotForm.setValue({
-      date: this.tripDays()[0]?.date ?? '',
+      date,
+      end_date: date,
       start_time: '10:00',
       end_time: '11:00',
     });
+    this.multiDay.set(false);
     this.editing.set({ kind: 'add', proposal });
   }
 
   startEdit(item: ItineraryItem, date: string): void {
     this.errorMessage.set(null);
-    this.slotForm.setValue({ date, start_time: item.start_time, end_time: item.end_time });
+    this.slotForm.setValue({
+      date,
+      end_date: item.end_date ?? date,
+      start_time: item.start_time,
+      end_time: item.end_time,
+    });
+    this.multiDay.set(item.end_date !== null);
     this.editing.set({ kind: 'edit', item });
   }
 
@@ -91,7 +166,8 @@ export class ItineraryView implements OnInit {
     this.errorMessage.set(null);
     this.saving.set(true);
     try {
-      const slot = this.slotForm.getRawValue();
+      const form = this.slotForm.getRawValue();
+      const slot = { ...form, end_date: this.multiDay() ? form.end_date : null };
       const itinerary =
         editing.kind === 'add'
           ? await this.itineraryService.add(this.tripId(), editing.proposal.id, slot)

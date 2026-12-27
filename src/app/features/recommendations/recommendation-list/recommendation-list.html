@@ -14,6 +14,11 @@
         (25 %). Si falta algún dato, ese criterio no cuenta y el resto se reparte su peso. Los
         restaurantes que no confirman una dieta del grupo aparecen al final con un aviso.
       </p>
+      <p>
+        La sostenibilidad es informativa y no cambia la puntuación: indica la distancia de cada
+        propuesta al destino y la forma más respetuosa de llegar. Si una propuesta no tiene
+        ubicación, se indica que no hay información.
+      </p>
     </details>
     <ol class="recommendation-list__ranking">
       @for (item of recommendations(); track item.proposal_id; let i = $index) {
@@ -46,6 +51,11 @@
               }
             }
           </ul>
+
+          <p class="recommendation-card__sustainability">
+            <b>🌱 Sostenibilidad:</b>
+            {{ sustainability(item) ?? 'Sin información: la propuesta no tiene ubicación.' }}
+          </p>
         </li>
       } @empty {
         <p class="recommendation-list__empty">Todavía no hay propuestas que recomendar.</p>

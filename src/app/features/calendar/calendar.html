@@ -1,1 +1,85 @@
-<p>calendar works!</p>
+<section class="calendar">
+  <h1 class="calendar__title">Calendario</h1>
+  <p class="calendar__subtitle">Todos tus viajes de un vistazo.</p>
+
+  @if (errorMessage()) {
+    <div class="alert alert--error">{{ errorMessage() }}</div>
+  } @else if (loading()) {
+    <p class="calendar__empty">Cargando viajes...</p>
+  } @else {
+    <div class="calendar__layout">
+      <div class="calendar__panel">
+        <mat-calendar
+          class="calendar__month"
+          [startAt]="startAt()"
+          [selected]="selectedDay()"
+          [dateClass]="dayClass"
+          (selectedChange)="selectDay($event)"
+        />
+        <ul class="calendar__legend" aria-label="Colores del calendario">
+          @for (item of statuses; track item) {
+            <li class="calendar__legend-item">
+              <span class="calendar__dot" [class]="'calendar__dot--' + item"></span>
+              {{ statusLabels[item] }}
+            </li>
+          }
+        </ul>
+      </div>
+
+      <div class="calendar__panel" aria-live="polite">
+        <div class="calendar__heading">
+          <h2 class="calendar__panel-title">
+            {{ selectedDay() ? (selectedDay() | date: "EEEE d 'de' MMMM") : 'Próximos viajes' }}
+          </h2>
+          @if (selectedDay()) {
+            <button class="calendar__reset" type="button" (click)="selectDay(null)">
+              Ver próximos
+            </button>
+          }
+        </div>
+
+        @for (trip of visibleTrips(); track trip.id) {
+          <a
+            class="calendar__trip"
+            [class]="'calendar__trip--' + status(trip)"
+            [routerLink]="['/trips', trip.id]"
+          >
+            <strong>{{ trip.name }}</strong>
+            <span class="calendar__trip-info">{{ trip.destination }}</span>
+            <span class="calendar__trip-info">
+              {{ trip.start_date | date: 'd MMM' }} – {{ trip.end_date | date: 'd MMM y' }} ·
+              {{ statusLabels[status(trip)] }}
+            </span>
+          </a>
+          @if (selectedDay(); as day) {
+            @let days = itineraries()[trip.id];
+            @if (days) {
+              <ul class="calendar__activities">
+                @for (activity of activities(days, day); track activity.id) {
+                  <li class="calendar__activity">
+                    <span class="calendar__time">{{ activity.time }}</span>
+                    <span>
+                      {{ activity.title }}
+                      @if (activity.until) {
+                        <small class="calendar__until">({{ activity.until }})</small>
+                      }
+                    </span>
+                  </li>
+                } @empty {
+                  <li class="calendar__empty">Sin actividades este día.</li>
+                }
+              </ul>
+            } @else if (days === null) {
+              <p class="calendar__empty">No se han podido cargar las actividades.</p>
+            }
+          }
+        } @empty {
+          <p class="calendar__empty">
+            {{ selectedDay() ? 'No tienes viajes ese día.' : 'No tienes viajes próximos.' }}
+          </p>
+          <a class="btn btn--outline btn--small" routerLink="/trips/new">Crear un viaje</a>
+        }
+      </div>
+    </div>
+  }
+</section>
