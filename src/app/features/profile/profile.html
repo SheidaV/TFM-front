@@ -54,14 +54,6 @@
       </mat-form-field>
 
       <mat-form-field class="form-field" appearance="outline">
-        <mat-label>Fecha de nacimiento</mat-label>
-        <input matInput type="date" [formControl]="birth_date" />
-        @if (birth_date.errors?.['required']) {
-          <mat-error>La fecha de nacimiento es obligatoria</mat-error>
-        }
-      </mat-form-field>
-
-      <mat-form-field class="form-field" appearance="outline">
         <mat-label>Correo electrónico</mat-label>
         <input matInput type="email" [formControl]="email" />
         @if (email.errors?.['required']) {

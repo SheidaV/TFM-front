@@ -1,13 +1,13 @@
 import { Component, computed, input, OnInit, output, signal } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Auth } from '../../../core/auth/auth';
 import { ParticipantDto } from '../../../core/models/participant.dto';
 import { Participants } from '../../../core/services/participants';
 import { getErrorMessage } from '../../../core/utils/api-error';
+import { InviteForm } from '../invite-form/invite-form';
 
 @Component({
-  imports: [ReactiveFormsModule],
+  imports: [InviteForm],
   selector: 'app-trip-participants',
   styleUrl: './trip-participants.scss',
   templateUrl: './trip-participants.html',
@@ -20,14 +20,6 @@ export class TripParticipants implements OnInit {
   participants = signal<ParticipantDto[]>([]);
   accepted = computed(() => this.participants().filter((p) => p.status === 'accepted').length);
   errorMessage = signal<string | null>(null);
-  successMessage = signal<string | null>(null);
-  inviting = signal(false);
-
-  identifier = new FormControl('', {
-    nonNullable: true,
-    validators: [Validators.required, Validators.minLength(3)],
-  });
-  inviteForm = new FormGroup({ identifier: this.identifier });
 
   currentUserId: string | null;
 
@@ -51,31 +43,9 @@ export class TripParticipants implements OnInit {
     }
   }
 
-  async invite(): Promise<void> {
-    this.errorMessage.set(null);
-    this.successMessage.set(null);
-    if (this.identifier.invalid) {
-      this.identifier.markAsTouched();
-      return;
-    }
-
-    this.inviting.set(true);
-    try {
-      const participant = await this.participantsService.invite(
-        this.tripId(),
-        this.identifier.value.trim(),
-      );
-      this.participants.update((list) => [...list, participant]);
-      this.successMessage.set(
-        `Invitación enviada a ${participant.name}. Entrará en el viaje cuando la acepte.`,
-      );
-      this.identifier.reset();
-      this.changed.emit();
-    } catch (error) {
-      this.errorMessage.set(getErrorMessage(error));
-    } finally {
-      this.inviting.set(false);
-    }
+  onInvited(participant: ParticipantDto): void {
+    this.participants.update((list) => [...list, participant]);
+    this.changed.emit();
   }
 
   async remove(participant: ParticipantDto): Promise<void> {
@@ -121,7 +91,6 @@ export class TripParticipants implements OnInit {
 
   private async delete(userId: string, onSuccess: () => void): Promise<void> {
     this.errorMessage.set(null);
-    this.successMessage.set(null);
     try {
       await this.participantsService.remove(this.tripId(), userId);
       onSuccess();

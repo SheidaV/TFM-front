@@ -1,14 +1,25 @@
 <aside class="sidebar">
   <p class="sidebar__label">MI ESPACIO</p>
-  <a class="sidebar__link" routerLink="/dashboard" routerLinkActive="sidebar__link--active"
+  <a
+    class="sidebar__link"
+    routerLink="/dashboard"
+    [class.sidebar__link--active]="inTrips()"
+    [attr.aria-current]="inTrips() ? 'true' : null"
     >▣ <span class="sidebar__link-text">Mis viajes</span></a
   >
   <a class="sidebar__link" routerLink="/calendar" routerLinkActive="sidebar__link--active"
     >▦ <span class="sidebar__link-text">Calendario</span></a
   >
-  <a class="sidebar__link" routerLink="/notifications" routerLinkActive="sidebar__link--active"
-    >♧ <span class="sidebar__link-text">Notificaciones</span></a
-  >
+  <a
+    class="sidebar__link"
+    routerLink="/notifications"
+    routerLinkActive="sidebar__link--active"
+    [attr.aria-label]="'Notificaciones: ' + pendingInvitations() + ' invitaciones pendientes'"
+    >♧ <span class="sidebar__link-text">Notificaciones</span>
+    @if (pendingInvitations() > 0) {
+      <span class="count-badge sidebar__badge">{{ pendingInvitations() }}</span>
+    }
+  </a>
 
   <a class="sidebar__link" routerLink="/profile" routerLinkActive="sidebar__link--active"
     >◎ <span class="sidebar__link-text">Mi perfil</span></a

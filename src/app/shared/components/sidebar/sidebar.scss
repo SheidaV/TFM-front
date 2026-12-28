@@ -38,6 +38,10 @@
     }
   }
 
+  &__badge {
+    margin-left: auto;
+  }
+
   @include mobile {
     width: auto;
     padding: 12px;

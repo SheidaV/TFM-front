@@ -1,3 +1,8 @@
+export interface InviteCandidateDto {
+  alias: string;
+  status: 'available' | 'pending' | 'accepted';
+}
+
 export interface ParticipantDto {
   user_id: string;
   name: string;

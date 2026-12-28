@@ -36,7 +36,6 @@ export class Notifications implements OnInit {
     this.errorMessage.set(null);
     try {
       await this.invitationsService.accept(invitation.trip_id);
-      this.invitationsService.changed.update((n) => n + 1);
       this.router.navigate(['/trips', invitation.trip_id]);
     } catch (error) {
       this.errorMessage.set(getErrorMessage(error));
@@ -51,7 +50,7 @@ export class Notifications implements OnInit {
     try {
       await this.invitationsService.reject(invitation.trip_id);
       this.invitations.update((list) => list.filter((i) => i.trip_id !== invitation.trip_id));
-      this.invitationsService.changed.update((n) => n + 1);
+      this.invitationsService.refreshPendingCount();
       this.successMessage.set(`Has rechazado la invitación a ${invitation.trip_name}.`);
     } catch (error) {
       this.errorMessage.set(getErrorMessage(error));

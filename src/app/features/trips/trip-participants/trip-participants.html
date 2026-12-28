@@ -9,27 +9,8 @@
   @if (errorMessage()) {
     <div class="alert alert--error trip-participants__alert">{{ errorMessage() }}</div>
   }
-  @if (successMessage()) {
-    <div class="alert alert--success trip-participants__alert">{{ successMessage() }}</div>
-  }
-
   @if (isOwner()) {
-    <form class="trip-participants__invite" [formGroup]="inviteForm" (ngSubmit)="invite()">
-      <label class="trip-participants__invite-label" for="identifier">Invitar al grupo</label>
-      <div class="trip-participants__invite-row">
-        <input
-          id="identifier"
-          type="text"
-          placeholder="Alias o correo electrónico"
-          autocomplete="off"
-          [formControl]="identifier"
-        />
-        <button class="btn" type="submit" [disabled]="inviting()">Invitar</button>
-      </div>
-      @if (identifier.invalid && identifier.touched) {
-        <div class="form-error">Escribe un alias o un correo (mínimo 3 caracteres)</div>
-      }
-    </form>
+    <app-invite-form [tripId]="tripId()" (invited)="onInvited($event)" />
   }
 
   <ul class="trip-participants__list">

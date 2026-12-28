@@ -1,0 +1,63 @@
+<form class="invite-form" [formGroup]="inviteForm" (ngSubmit)="invite()">
+  @if (errorMessage()) {
+    <div class="alert alert--error" role="alert">{{ errorMessage() }}</div>
+  }
+  @if (successMessage()) {
+    <div class="alert alert--success" role="status">{{ successMessage() }}</div>
+  }
+
+  <label for="identifier">Invitar al grupo</label>
+  <div class="invite-form__row">
+    <div class="invite-form__field">
+      <input
+        id="identifier"
+        type="text"
+        placeholder="Alias o correo electrónico"
+        autocomplete="off"
+        role="combobox"
+        aria-autocomplete="list"
+        aria-controls="invite-candidates"
+        aria-describedby="invite-help"
+        [attr.aria-expanded]="!!candidates()?.length"
+        [attr.aria-activedescendant]="activeIndex() >= 0 ? 'candidate-' + activeIndex() : null"
+        [formControl]="identifier"
+        (keydown)="onKeydown($event)"
+        (blur)="close()"
+      />
+      @if (candidates()?.length) {
+        <ul class="invite-form__list" id="invite-candidates" role="listbox" aria-label="Personas">
+          @for (candidate of candidates(); track candidate.alias; let i = $index) {
+            <li
+              class="invite-form__option"
+              role="option"
+              [id]="'candidate-' + i"
+              [class.invite-form__option--active]="i === activeIndex()"
+              [class.invite-form__option--disabled]="candidate.status !== 'available'"
+              [attr.aria-selected]="i === activeIndex()"
+              [attr.aria-disabled]="candidate.status !== 'available'"
+              (mousedown)="$event.preventDefault(); select(candidate)"
+            >
+              <span>&#64;{{ candidate.alias }}</span>
+              <small>{{ statusLabels[candidate.status] }}</small>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+    <button class="btn" type="submit" [disabled]="inviting()">Invitar</button>
+  </div>
+
+  <p class="form-hint" id="invite-help" aria-live="polite">
+    @if (selected()) {
+      Vas a invitar a <strong>&#64;{{ selected() }}</strong
+      >. Pulsa «Invitar» para enviar la invitación.
+    } @else if (candidates()?.length === 0) {
+      No hay nadie con un alias que empiece así.
+    } @else {
+      Escribe el principio del alias y elige a la persona, o su correo completo.
+    }
+  </p>
+  @if (identifier.invalid && identifier.touched) {
+    <div class="form-error">Escribe un alias o un correo (mínimo 3 caracteres)</div>
+  }
+</form>

@@ -16,7 +16,6 @@ type ProfileFormModel = {
   name: FormControl<string>;
   surname: FormControl<string>;
   alias: FormControl<string>;
-  birth_date: FormControl<string>;
   email: FormControl<string>;
   password: FormControl<string>;
 };
@@ -31,7 +30,6 @@ export class Profile implements OnInit {
   name: FormControl<string>;
   surname: FormControl<string>;
   alias: FormControl<string>;
-  birth_date: FormControl<string>;
   email: FormControl<string>;
   password: FormControl<string>;
   // not sent to the API, only checked here
@@ -57,7 +55,6 @@ export class Profile implements OnInit {
       nonNullable: true,
       validators: [Validators.required, Validators.minLength(3), Validators.maxLength(50)],
     });
-    this.birth_date = new FormControl('', { nonNullable: true, validators: [Validators.required] });
     this.email = new FormControl('', {
       nonNullable: true,
       validators: [Validators.required, Validators.email],
@@ -78,7 +75,6 @@ export class Profile implements OnInit {
       name: this.name,
       surname: this.surname,
       alias: this.alias,
-      birth_date: this.birth_date,
       email: this.email,
       password: this.password,
     });
@@ -91,7 +87,6 @@ export class Profile implements OnInit {
         name: user.name,
         surname: user.surname,
         alias: user.alias,
-        birth_date: user.birth_date,
         email: user.email,
       });
     } catch (error) {

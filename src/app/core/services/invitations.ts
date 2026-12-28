@@ -7,13 +7,20 @@ import { InvitationDto } from '../models/invitation.dto';
 @Injectable({ providedIn: 'root' })
 export class Invitations {
   private url = environment.apiUrl + '/invitations';
-  // bumped after accepting or rejecting, so the header count reloads
-  changed = signal(0);
+  pendingCount = signal(0);
 
   constructor(private http: HttpClient) {}
 
   getPending(): Promise<InvitationDto[]> {
     return firstValueFrom(this.http.get<InvitationDto[]>(this.url));
+  }
+
+  async refreshPendingCount(): Promise<void> {
+    try {
+      this.pendingCount.set((await this.getPending()).length);
+    } catch {
+      this.pendingCount.set(0);
+    }
   }
 
   accept(tripId: string): Promise<void> {

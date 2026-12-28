@@ -20,7 +20,6 @@ describe('Profile', () => {
       name: 'Ana',
       surname: 'García',
       alias: 'ana',
-      birth_date: '1995-01-01',
       email: 'ana@weplanet.com',
       is_admin: false,
     });

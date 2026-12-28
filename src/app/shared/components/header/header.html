@@ -12,7 +12,7 @@
         >♧</a
       >
       @if (pendingInvitations() > 0) {
-        <span class="topbar__badge" aria-hidden="true">{{ pendingInvitations() }}</span>
+        <span class="count-badge topbar__badge" aria-hidden="true">{{ pendingInvitations() }}</span>
       }
       <a class="topbar__profile" routerLink="/profile" aria-label="Mi perfil">
         <span class="topbar__avatar">{{ initials }}</span>

@@ -1,8 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { ParticipantDto } from '../models/participant.dto';
+import { InviteCandidateDto, ParticipantDto } from '../models/participant.dto';
 
 @Injectable({ providedIn: 'root' })
 export class Participants {
@@ -14,6 +14,13 @@ export class Participants {
 
   getAll(tripId: string): Promise<ParticipantDto[]> {
     return firstValueFrom(this.http.get<ParticipantDto[]>(this.url(tripId)));
+  }
+
+  searchCandidates(tripId: string, q: string): Observable<InviteCandidateDto[]> {
+    return this.http.get<InviteCandidateDto[]>(
+      `${environment.apiUrl}/trips/${tripId}/invite-candidates`,
+      { params: { q } },
+    );
   }
 
   invite(tripId: string, identifier: string): Promise<ParticipantDto> {

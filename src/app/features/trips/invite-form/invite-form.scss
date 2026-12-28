@@ -1,0 +1,39 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+
+.invite-form {
+  margin-top: 16px;
+
+  &__row {
+    display: flex;
+    gap: 10px;
+  }
+
+  &__field {
+    position: relative;
+    flex: 1;
+  }
+
+  &__list {
+    @include popup-list;
+  }
+
+  &__option {
+    @include popup-option;
+
+    &--active {
+      background: $color-primary-soft;
+    }
+
+    &--disabled {
+      color: $color-muted;
+      cursor: default;
+    }
+  }
+
+  @include mobile {
+    &__row {
+      flex-direction: column;
+    }
+  }
+}

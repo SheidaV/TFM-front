@@ -17,7 +17,6 @@ type RegisterFormModel = {
   name: FormControl<string>;
   surname: FormControl<string>;
   alias: FormControl<string>;
-  birth_date: FormControl<string>;
   email: FormControl<string>;
   password: FormControl<string>;
 };
@@ -32,7 +31,6 @@ export class Register {
   name: FormControl<string>;
   surname: FormControl<string>;
   alias: FormControl<string>;
-  birth_date: FormControl<string>;
   email: FormControl<string>;
   password: FormControl<string>;
   // not sent to the API, only checked here
@@ -62,12 +60,6 @@ export class Register {
       validators: [Validators.required, Validators.minLength(3), Validators.maxLength(50)],
     });
 
-    // the picker opens in a likely year instead of today
-    this.birth_date = new FormControl('2000-01-01', {
-      nonNullable: true,
-      validators: [Validators.required],
-    });
-
     this.email = new FormControl('', {
       nonNullable: true,
       validators: [Validators.required, Validators.email],
@@ -89,7 +81,6 @@ export class Register {
       name: this.name,
       surname: this.surname,
       alias: this.alias,
-      birth_date: this.birth_date,
       email: this.email,
       password: this.password,
     });

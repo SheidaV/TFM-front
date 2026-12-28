@@ -6,7 +6,6 @@ import { environment } from '../../../../environments/environment';
 import { TripParticipants } from './trip-participants';
 
 describe('TripParticipants', () => {
-  let component: TripParticipants;
   let fixture: ComponentFixture<TripParticipants>;
   let http: HttpTestingController;
   const url = `${environment.apiUrl}/trips/trip-1/participants`;
@@ -20,7 +19,6 @@ describe('TripParticipants', () => {
     fixture = TestBed.createComponent(TripParticipants);
     fixture.componentRef.setInput('tripId', 'trip-1');
     fixture.componentRef.setInput('isOwner', true);
-    component = fixture.componentInstance;
     http = TestBed.inject(HttpTestingController);
   });
 
@@ -29,7 +27,9 @@ describe('TripParticipants', () => {
     http.expectOne(url).flush([]);
     await fixture.whenStable();
 
-    component.identifier.setValue('test3');
+    const input: HTMLInputElement = fixture.nativeElement.querySelector('#identifier');
+    input.value = 'test3';
+    input.dispatchEvent(new Event('input'));
     const form: HTMLFormElement = fixture.nativeElement.querySelector('form');
     const event = new Event('submit', { cancelable: true });
     form.dispatchEvent(event);
