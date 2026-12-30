@@ -40,4 +40,40 @@ describe('TripParticipants', () => {
     expect(req.request.method).toBe('POST');
     expect(req.request.body).toEqual({ identifier: 'test3' });
   });
+
+  it('shows an accepted invitation without reloading the page', async () => {
+    fixture.destroy();
+    http.match(url);
+    vi.useFakeTimers();
+    try {
+      const guest = {
+        user_id: 'u2',
+        name: 'Marta',
+        surname: 'Ruiz',
+        alias: 'marta',
+        role: 'participant' as const,
+        status: 'pending' as const,
+        can_edit_itinerary: false,
+      };
+      fixture = TestBed.createComponent(TripParticipants);
+      fixture.componentRef.setInput('tripId', 'trip-1');
+      fixture.componentRef.setInput('isOwner', true);
+      const changed = vi.fn();
+      fixture.componentInstance.changed.subscribe(changed);
+      fixture.detectChanges();
+      http.expectOne(url).flush([guest]);
+      await vi.advanceTimersByTimeAsync(0);
+      expect(fixture.componentInstance.accepted()).toBe(0);
+
+      await vi.advanceTimersByTimeAsync(10_000);
+      http.expectOne(url).flush([{ ...guest, status: 'accepted' }]);
+      await vi.advanceTimersByTimeAsync(0);
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.querySelector('.trip-participants__permission')).not.toBeNull();
+      expect(changed).toHaveBeenCalledOnce();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

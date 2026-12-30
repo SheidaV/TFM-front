@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { ItineraryDto, ItinerarySlot } from '../models/itinerary.dto';
+import { ItineraryDto, ItineraryItem, ItinerarySlot } from '../models/itinerary.dto';
 
 @Injectable({ providedIn: 'root' })
 export class Itinerary {
@@ -22,8 +22,17 @@ export class Itinerary {
     );
   }
 
-  update(tripId: string, itemId: string, slot: ItinerarySlot): Promise<ItineraryDto> {
-    return firstValueFrom(this.http.patch<ItineraryDto>(`${this.url(tripId)}/${itemId}`, slot));
+  update(
+    tripId: string,
+    item: Pick<ItineraryItem, 'id' | 'version'>,
+    slot: ItinerarySlot,
+  ): Promise<ItineraryDto> {
+    return firstValueFrom(
+      this.http.patch<ItineraryDto>(`${this.url(tripId)}/${item.id}`, {
+        ...slot,
+        version: item.version,
+      }),
+    );
   }
 
   remove(tripId: string, itemId: string): Promise<ItineraryDto> {

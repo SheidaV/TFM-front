@@ -50,6 +50,64 @@ describe('ItineraryView', () => {
     });
   });
 
+  it('keeps the draft and shows the current version when someone else edited first', async () => {
+    TestBed.configureTestingModule({
+      imports: [ItineraryView],
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    const fixture = TestBed.createComponent(ItineraryView);
+    fixture.componentRef.setInput('tripId', 'trip-1');
+    const component = fixture.componentInstance;
+    const http = TestBed.inject(HttpTestingController);
+    const url = `${environment.apiUrl}/trips/trip-1/itinerary`;
+    const tick = () => new Promise((resolve) => setTimeout(resolve));
+    const item = {
+      id: 'i1',
+      version: 1,
+      start_time: '10:00',
+      end_time: '11:00',
+      end_date: null,
+      proposal: {
+        id: 'p1',
+        title: 'Alhambra',
+        type: 'activity' as const,
+        location: null,
+        location_lat: null,
+        location_lon: null,
+        cost: null,
+        average: null,
+        votes_count: 0,
+      },
+    };
+    const itinerary = (saved: typeof item) => ({
+      can_edit: true,
+      days: [{ date: '2027-05-14', outside_trip: false, items: [saved] }],
+      available: [],
+    });
+
+    fixture.detectChanges();
+    http.expectOne(url).flush(itinerary(item));
+    await tick();
+    component.startEdit(item, '2027-05-14');
+    component.startTime.setValue('08:00');
+    component.save();
+    http
+      .expectOne((r) => r.method === 'PATCH' && r.body.version === 1)
+      .flush({ message: 'Conflicto' }, { status: 409, statusText: 'Conflict' });
+    await tick();
+    http
+      .expectOne(url)
+      .flush(itinerary({ ...item, version: 2, start_time: '09:00', end_time: '09:30' }));
+    await tick();
+
+    expect(component.conflict()).toContain('14 may, 09:00 – 09:30');
+    expect(component.startTime.value).toBe('08:00');
+    http.expectNone((r) => r.method === 'PATCH');
+
+    component.save();
+    expect(http.expectOne((r) => r.method === 'PATCH').request.body.version).toBe(2);
+  });
+
   it('shows an activity of several days until the day it ends', () => {
     TestBed.configureTestingModule({
       imports: [ItineraryView],
@@ -58,6 +116,7 @@ describe('ItineraryView', () => {
     const component = TestBed.createComponent(ItineraryView).componentInstance;
     const hike = {
       id: 'i1',
+      version: 1,
       start_time: '18:00',
       end_time: '09:00',
       end_date: '2027-05-16',
@@ -102,6 +161,7 @@ describe('ItineraryView', () => {
     const component = TestBed.createComponent(ItineraryView).componentInstance;
     const stop = (id: string, lat: number | null, lon: number | null) => ({
       id,
+      version: 1,
       start_time: '10:00',
       end_time: '11:00',
       end_date: null,

@@ -1,9 +1,11 @@
 import { Component, computed, input, OnInit, output, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { Auth } from '../../../core/auth/auth';
 import { ParticipantDto } from '../../../core/models/participant.dto';
 import { Participants } from '../../../core/services/participants';
 import { getErrorMessage } from '../../../core/utils/api-error';
+import { whileVisible } from '../../../core/utils/polling';
 import { InviteForm } from '../invite-form/invite-form';
 
 @Component({
@@ -29,6 +31,9 @@ export class TripParticipants implements OnInit {
     private router: Router,
   ) {
     this.currentUserId = this.auth.getUserId();
+    whileVisible()
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.refresh().catch(() => undefined));
   }
 
   async ngOnInit() {
@@ -40,6 +45,20 @@ export class TripParticipants implements OnInit {
       this.participants.set(await this.participantsService.getAll(this.tripId()));
     } catch (error) {
       this.errorMessage.set(getErrorMessage(error));
+    }
+  }
+
+  // the group can change from other sessions: accepted or rejected invitations...
+  private async refresh(): Promise<void> {
+    const before = this.participants();
+    const accepted = this.accepted();
+    const participants = await this.participantsService.getAll(this.tripId());
+    if (this.participants() !== before) {
+      return;
+    }
+    this.participants.set(participants);
+    if (this.accepted() !== accepted) {
+      this.changed.emit();
     }
   }
 

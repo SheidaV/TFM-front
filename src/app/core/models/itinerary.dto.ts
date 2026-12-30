@@ -14,6 +14,7 @@ export interface ItineraryProposal {
 
 export interface ItineraryItem {
   id: string;
+  version: number;
   start_time: string;
   end_time: string;
   end_date: string | null;

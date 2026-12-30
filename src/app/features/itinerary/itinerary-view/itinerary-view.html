@@ -69,6 +69,10 @@
     <aside class="itinerary__side">
       <app-itinerary-map [days]="itinerary.days" />
 
+      @if (errorMessage() && !editing()) {
+        <div class="alert alert--error" role="alert">{{ errorMessage() }}</div>
+      }
+
       @if (editing(); as current) {
         <form class="itinerary__panel" [formGroup]="slotForm" (ngSubmit)="save()">
           <h3 class="itinerary__panel-title">
@@ -76,7 +80,12 @@
           </h3>
 
           @if (errorMessage()) {
-            <div class="alert alert--error itinerary__alert">{{ errorMessage() }}</div>
+            <div class="alert alert--error itinerary__alert" role="alert">
+              {{ errorMessage() }}
+              @if (conflict()) {
+                <p class="itinerary__conflict">{{ conflict() }}</p>
+              }
+            </div>
           }
 
           <label for="slot-date">{{ multiDay() ? 'Día de inicio' : 'Día' }}</label>

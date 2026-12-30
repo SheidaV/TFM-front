@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, signal, Signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { InvitationDto } from '../../core/models/invitation.dto';
 import { Invitations } from '../../core/services/invitations';
@@ -12,7 +12,7 @@ import { getErrorMessage } from '../../core/utils/api-error';
   templateUrl: './notifications.html',
 })
 export class Notifications implements OnInit {
-  invitations = signal<InvitationDto[]>([]);
+  invitations: Signal<InvitationDto[]>;
   loading = signal(true);
   errorMessage = signal<string | null>(null);
   successMessage = signal<string | null>(null);
@@ -20,11 +20,13 @@ export class Notifications implements OnInit {
   constructor(
     private invitationsService: Invitations,
     private router: Router,
-  ) {}
+  ) {
+    this.invitations = this.invitationsService.pending;
+  }
 
   async ngOnInit() {
     try {
-      this.invitations.set(await this.invitationsService.getPending());
+      await this.invitationsService.refresh();
     } catch (error) {
       this.errorMessage.set(getErrorMessage(error));
     } finally {
@@ -36,6 +38,7 @@ export class Notifications implements OnInit {
     this.errorMessage.set(null);
     try {
       await this.invitationsService.accept(invitation.trip_id);
+      this.invitationsService.removePending(invitation.trip_id);
       this.router.navigate(['/trips', invitation.trip_id]);
     } catch (error) {
       this.errorMessage.set(getErrorMessage(error));
@@ -49,8 +52,7 @@ export class Notifications implements OnInit {
     this.errorMessage.set(null);
     try {
       await this.invitationsService.reject(invitation.trip_id);
-      this.invitations.update((list) => list.filter((i) => i.trip_id !== invitation.trip_id));
-      this.invitationsService.refreshPendingCount();
+      this.invitationsService.removePending(invitation.trip_id);
       this.successMessage.set(`Has rechazado la invitación a ${invitation.trip_name}.`);
     } catch (error) {
       this.errorMessage.set(getErrorMessage(error));

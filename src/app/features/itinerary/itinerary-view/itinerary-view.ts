@@ -34,6 +34,7 @@ export class ItineraryView implements OnInit {
   itinerary = signal<ItineraryDto | null>(null);
   editing = signal<Editing | null>(null);
   errorMessage = signal<string | null>(null);
+  conflict = signal<string | null>(null);
   saving = signal(false);
 
   typeLabels = proposalTypeLabels;
@@ -124,7 +125,7 @@ export class ItineraryView implements OnInit {
   }
 
   startAdd(proposal: ItineraryProposal): void {
-    this.errorMessage.set(null);
+    this.clearMessages();
     const date = this.tripDays()[0]?.date ?? '';
     this.slotForm.setValue({
       date,
@@ -137,7 +138,7 @@ export class ItineraryView implements OnInit {
   }
 
   startEdit(item: ItineraryItem, date: string): void {
-    this.errorMessage.set(null);
+    this.clearMessages();
     this.slotForm.setValue({
       date,
       end_date: item.end_date ?? date,
@@ -150,7 +151,7 @@ export class ItineraryView implements OnInit {
 
   cancel(): void {
     this.editing.set(null);
-    this.errorMessage.set(null);
+    this.clearMessages();
   }
 
   editingTitle(editing: Editing): string {
@@ -163,7 +164,7 @@ export class ItineraryView implements OnInit {
       return;
     }
 
-    this.errorMessage.set(null);
+    this.clearMessages();
     this.saving.set(true);
     try {
       const form = this.slotForm.getRawValue();
@@ -171,12 +172,13 @@ export class ItineraryView implements OnInit {
       const itinerary =
         editing.kind === 'add'
           ? await this.itineraryService.add(this.tripId(), editing.proposal.id, slot)
-          : await this.itineraryService.update(this.tripId(), editing.item.id, slot);
+          : await this.itineraryService.update(this.tripId(), editing.item, slot);
       this.itinerary.set(itinerary);
       this.editing.set(null);
     } catch (error) {
       // overlaps, dates outside the trip... come from the backend
       this.errorMessage.set(getErrorMessage(error));
+      await this.refresh();
     } finally {
       this.saving.set(false);
     }
@@ -186,11 +188,51 @@ export class ItineraryView implements OnInit {
     if (!confirm(`¿Quitar "${item.proposal.title}" del itinerario?`)) {
       return;
     }
-    this.errorMessage.set(null);
+    this.clearMessages();
     try {
       this.itinerary.set(await this.itineraryService.remove(this.tripId(), item.id));
     } catch (error) {
       this.errorMessage.set(getErrorMessage(error));
+      await this.refresh();
+    }
+  }
+
+  private clearMessages(): void {
+    this.errorMessage.set(null);
+    this.conflict.set(null);
+  }
+
+  // shows what other people have saved and keeps the draft in the form
+  private async refresh(): Promise<void> {
+    const itinerary = await this.itineraryService.get(this.tripId()).catch(() => null);
+    if (!itinerary) {
+      return;
+    }
+    this.itinerary.set(itinerary);
+
+    const editing = this.editing();
+    if (!editing) {
+      return;
+    }
+    if (editing.kind === 'edit') {
+      const day = itinerary.days.find((d) => d.items.some((i) => i.id === editing.item.id));
+      const item = day?.items.find((i) => i.id === editing.item.id);
+      if (day && item) {
+        if (item.version !== editing.item.version) {
+          this.editing.set({ kind: 'edit', item });
+          this.conflict.set(
+            `Ahora está así: ${formatDay(day.date)}, ${formatSlot(item)}. Tus cambios siguen en el formulario: guarda para aplicarlos o cancela para dejar la versión actual.`,
+          );
+        }
+        return;
+      }
+    }
+
+    const proposalId = editing.kind === 'add' ? editing.proposal.id : editing.item.proposal.id;
+    const proposal = itinerary.available.find((p) => p.id === proposalId);
+    this.editing.set(proposal ? { kind: 'add', proposal } : null);
+    if (proposal && editing.kind === 'edit') {
+      this.conflict.set('Otra persona la ha quitado. Si guardas, se volverá a añadir.');
     }
   }
 }

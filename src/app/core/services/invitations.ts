@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, signal } from '@angular/core';
+import { computed, Injectable, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { InvitationDto } from '../models/invitation.dto';
@@ -7,20 +7,22 @@ import { InvitationDto } from '../models/invitation.dto';
 @Injectable({ providedIn: 'root' })
 export class Invitations {
   private url = environment.apiUrl + '/invitations';
-  pendingCount = signal(0);
+  pending = signal<InvitationDto[]>([]);
+  pendingCount = computed(() => this.pending().length);
 
   constructor(private http: HttpClient) {}
 
-  getPending(): Promise<InvitationDto[]> {
-    return firstValueFrom(this.http.get<InvitationDto[]>(this.url));
+  async refresh(): Promise<void> {
+    const before = this.pending();
+    const pending = await firstValueFrom(this.http.get<InvitationDto[]>(this.url));
+    // skip the response if the list changed meanwhile
+    if (this.pending() === before) {
+      this.pending.set(pending);
+    }
   }
 
-  async refreshPendingCount(): Promise<void> {
-    try {
-      this.pendingCount.set((await this.getPending()).length);
-    } catch {
-      this.pendingCount.set(0);
-    }
+  removePending(tripId: string): void {
+    this.pending.update((list) => list.filter((i) => i.trip_id !== tripId));
   }
 
   accept(tripId: string): Promise<void> {
