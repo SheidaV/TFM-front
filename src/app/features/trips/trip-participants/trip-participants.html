@@ -7,7 +7,7 @@
   </div>
 
   @if (errorMessage()) {
-    <div class="alert alert--error trip-participants__alert">{{ errorMessage() }}</div>
+    <div class="alert alert--error trip-participants__alert" role="alert">{{ errorMessage() }}</div>
   }
   @if (isOwner()) {
     <app-invite-form [tripId]="tripId()" (invited)="onInvited($event)" />

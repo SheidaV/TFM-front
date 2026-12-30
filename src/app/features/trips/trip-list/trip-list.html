@@ -11,16 +11,22 @@
 
   <div class="trip-list__stats">
     <article class="trip-list__stat">
-      <strong class="trip-list__stat-value">{{ trips().length }}</strong
-      ><span class="trip-list__stat-label">Viajes</span>
+      <strong class="trip-list__stat-value">{{ trips().length }}</strong><span
+        class="trip-list__stat-label"
+        >Viajes</span
+      >
     </article>
     <article class="trip-list__stat">
-      <strong class="trip-list__stat-value">{{ upcomingTrips().length }}</strong
-      ><span class="trip-list__stat-label">Próximos</span>
+      <strong class="trip-list__stat-value">{{ upcomingTrips().length }}</strong><span
+        class="trip-list__stat-label"
+        >Próximos</span
+      >
     </article>
     <article class="trip-list__stat">
-      <strong class="trip-list__stat-value">{{ finishedTrips().length }}</strong
-      ><span class="trip-list__stat-label">Finalizados</span>
+      <strong class="trip-list__stat-value">{{ finishedTrips().length }}</strong><span
+        class="trip-list__stat-label"
+        >Finalizados</span
+      >
     </article>
   </div>
 
@@ -28,6 +34,7 @@
     <button
       class="trip-list__tab"
       [class.trip-list__tab--active]="filter() === 'all'"
+      [attr.aria-pressed]="filter() === 'all'"
       (click)="filter.set('all')"
     >
       Todos ({{ trips().length }})
@@ -35,6 +42,7 @@
     <button
       class="trip-list__tab"
       [class.trip-list__tab--active]="filter() === 'upcoming'"
+      [attr.aria-pressed]="filter() === 'upcoming'"
       (click)="filter.set('upcoming')"
     >
       Próximos ({{ upcomingTrips().length }})
@@ -42,6 +50,7 @@
     <button
       class="trip-list__tab"
       [class.trip-list__tab--active]="filter() === 'finished'"
+      [attr.aria-pressed]="filter() === 'finished'"
       (click)="filter.set('finished')"
     >
       Finalizados ({{ finishedTrips().length }})
@@ -50,7 +59,7 @@
   </div>
 
   @if (errorMessage()) {
-    <div class="alert alert--error trip-list__alert">{{ errorMessage() }}</div>
+    <div class="alert alert--error trip-list__alert" role="alert">{{ errorMessage() }}</div>
   }
 
   @if (loading()) {
@@ -67,7 +76,7 @@
   } @else {
     <div class="trip-list__grid">
       @for (trip of visibleTrips(); track trip.id) {
-        <article class="trip-card" [routerLink]="['/trips', trip.id]">
+        <article class="trip-card">
           <div class="trip-card__image">{{ trip.destination }}</div>
           <span class="trip-card__status" [class]="'trip-card__status--' + status(trip)">{{
             statusLabels[status(trip)]
@@ -84,7 +93,12 @@
               trip.participants_count === 1 ? '' : 's'
             }}
           </p>
-          <a class="trip-card__link" [routerLink]="['/trips', trip.id]">Ver viaje <b>→</b></a>
+          <a
+            class="trip-card__link"
+            [routerLink]="['/trips', trip.id]"
+            [attr.aria-label]="'Ver viaje ' + trip.name"
+            >Ver viaje <b aria-hidden="true">→</b></a
+          >
         </article>
       }
     </div>

@@ -1,8 +1,8 @@
-<main class="login">
+<div class="login">
   <div class="login__grid">
     <section class="login__intro">
       <p class="login__eyebrow">VIAJAR JUNTOS, MÁS FÁCIL</p>
-      <h1 class="login__title">Un viaje en grupo.<br />Un plan compartido.</h1>
+      <p class="login__title">Un viaje en grupo.<br />Un plan compartido.</p>
       <p class="login__lead">
         Reúne las ideas de todos, decidid qué os apetece y cread vuestro próximo itinerario en un
         solo lugar.
@@ -18,11 +18,11 @@
     </section>
 
     <section class="login__card">
-      <h2 class="login__card-title">¡Hola de nuevo!</h2>
+      <h1 class="login__card-title">¡Hola de nuevo!</h1>
       <p class="login__card-text">Inicia sesión para seguir planificando.</p>
       <form [formGroup]="loginForm" (ngSubmit)="login()">
         @if (errorMessage()) {
-          <div class="alert alert--error login__alert">{{ errorMessage() }}</div>
+          <div class="alert alert--error login__alert" role="alert">{{ errorMessage() }}</div>
         }
 
         <mat-form-field class="form-field" appearance="outline">
@@ -59,4 +59,4 @@
       </p>
     </section>
   </div>
-</main>
+</div>

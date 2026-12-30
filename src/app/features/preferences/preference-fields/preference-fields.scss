@@ -1,0 +1,48 @@
+@use 'variables' as *;
+
+.preference-fields {
+  margin: 18px 0 0;
+  padding: 0;
+  border: 0;
+
+  &__legend {
+    margin-bottom: 10px;
+    font-weight: 650;
+    font-size: 13px;
+  }
+
+  &__options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  &__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    padding: 8px 12px;
+    border: 1px solid $color-border-input;
+    border-radius: 20px;
+    background: $color-white;
+    font-weight: 500;
+    cursor: pointer;
+
+    &--checked {
+      border-color: $color-primary;
+      background: $color-primary-soft;
+      color: $color-primary;
+    }
+
+    // keyboard users still see where they are
+    &:focus-within {
+      outline: 2px solid $color-primary;
+      outline-offset: 2px;
+    }
+  }
+
+  &__checkbox {
+    accent-color: $color-primary;
+  }
+}

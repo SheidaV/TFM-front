@@ -43,21 +43,37 @@
   }
 
   @include mobile {
+    display: flex;
     width: auto;
-    padding: 12px;
+    padding: 6px 8px;
     border-right: 0;
     border-bottom: 1px solid $color-divider;
 
+    &__label,
+    &__current-trip {
+      display: none;
+    }
+
     &__link {
-      display: inline-flex;
+      position: relative;
+      flex: 1 1 0;
+      flex-direction: column;
+      gap: 2px;
+      margin: 0;
+      padding: 8px 2px;
+      font-size: 11px;
+      text-align: center;
     }
 
-    &__label--section {
-      display: none;
+    &__icon {
+      font-size: 18px;
+      line-height: 20px;
     }
 
-    &__link-text {
-      display: none;
+    &__badge {
+      position: absolute;
+      top: 2px;
+      left: calc(50% + 6px);
     }
   }
 }

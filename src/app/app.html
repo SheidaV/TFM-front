@@ -1,5 +1,8 @@
+<a class="skip-link" href="#content" (click)="content.focus(); $event.preventDefault()"
+  >Saltar al contenido</a
+>
 <app-header></app-header>
-<main class="app__content">
+<main #content id="content" class="app__content" tabindex="-1">
   <router-outlet></router-outlet>
 </main>
 <app-footer></app-footer>

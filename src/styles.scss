@@ -24,6 +24,12 @@ a {
   cursor: pointer;
 }
 
+// keyboard focus
+:focus-visible {
+  outline: 2px solid $color-primary;
+  outline-offset: 2px;
+}
+
 // links inside text are underlined, not only colored
 p a {
   text-decoration: underline;
@@ -46,6 +52,22 @@ input:not([type='checkbox'], [type='radio'], .mat-mdc-input-element) {
 }
 
 // global components
+
+// only visible with the keyboard
+.skip-link {
+  position: absolute;
+  z-index: 20;
+  top: -60px;
+  left: 16px;
+  padding: 10px 16px;
+  border-radius: $radius-small;
+  background: $color-primary;
+  color: $color-white;
+
+  &:focus {
+    top: 12px;
+  }
+}
 
 // number of pending items
 .count-badge {
@@ -75,6 +97,7 @@ input:not([type='checkbox'], [type='radio'], .mat-mdc-input-element) {
   font-weight: 700;
   font-size: 14px;
   text-decoration: none;
+  white-space: nowrap;
   cursor: pointer;
 
   &:disabled {

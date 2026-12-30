@@ -92,7 +92,14 @@
   @include tablet {
     padding: 28px 16px;
 
-    &__stats,
+    &__stats {
+      gap: 10px;
+    }
+
+    &__stat {
+      padding: 12px;
+    }
+
     &__grid {
       grid-template-columns: 1fr;
     }
@@ -104,13 +111,18 @@
     }
 
     &__tabs {
-      overflow: auto;
-      white-space: nowrap;
+      flex-wrap: wrap;
+      gap: 8px 20px;
+    }
+
+    &__order {
+      display: none;
     }
   }
 }
 
 .trip-card {
+  position: relative;
   padding: 18px;
   border: 1px solid $color-border;
   border-radius: 9px;
@@ -171,5 +183,12 @@
     justify-content: space-between;
     margin-top: 22px;
     font-weight: 700;
+
+    // the whole card is clickable
+    &::after {
+      position: absolute;
+      inset: 0;
+      content: '';
+    }
   }
 }

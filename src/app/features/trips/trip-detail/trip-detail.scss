@@ -43,14 +43,14 @@
 
   &__tabs {
     display: flex;
-    gap: 42px;
-    padding: 0 16px 16px;
+    flex-wrap: wrap;
+    gap: 6px 32px;
     border-bottom: 1px solid $color-divider;
   }
 
   &__tab {
-    margin-bottom: -17px;
-    padding: 0 0 17px;
+    margin-bottom: -1px;
+    padding: 8px 0 14px;
     border: 0;
     border-bottom: 2px solid transparent;
     background: none;
@@ -98,6 +98,8 @@
   }
 
   &__map {
+    position: relative;
+    isolation: isolate;
     display: grid;
     place-items: center;
     flex-shrink: 0;
@@ -115,6 +117,20 @@
     }
   }
 
+  // above the Leaflet controls
+  &__map-link {
+    position: absolute;
+    z-index: 1001;
+    top: 10px;
+    right: 10px;
+    padding: 6px 10px;
+    border-radius: $radius-small;
+    background: $color-white;
+    box-shadow: $shadow-popup;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
   &__destination-title,
   &__panel-title {
     margin: 0 0 12px;
@@ -123,11 +139,6 @@
 
   &__destination-text {
     color: $color-muted;
-  }
-
-  &__maps-link {
-    font-size: 13px;
-    font-weight: 700;
   }
 
   &__panel {
@@ -180,9 +191,12 @@
     }
 
     &__tabs {
-      gap: 18px;
-      overflow: auto;
-      white-space: nowrap;
+      gap: 2px 20px;
+    }
+
+    &__tab {
+      padding: 8px 0;
+      font-size: 15px;
     }
   }
 }

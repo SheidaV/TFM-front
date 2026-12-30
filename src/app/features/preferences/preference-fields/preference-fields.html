@@ -1,0 +1,24 @@
+@for (group of groups; track group.legend) {
+  <fieldset class="preference-fields">
+    <legend class="preference-fields__legend">{{ group.legend }}</legend>
+    <div class="preference-fields__options">
+      @for (option of group.options; track option.value) {
+        <label
+          class="preference-fields__chip"
+          [class.preference-fields__chip--checked]="group.selected().includes(option.value)"
+        >
+          <input
+            class="preference-fields__checkbox"
+            type="checkbox"
+            [checked]="group.selected().includes(option.value)"
+            (change)="toggle(group.selected, option.value)"
+          />
+          {{ option.label }}
+        </label>
+      }
+    </div>
+    @if (group.hint) {
+      <p class="form-hint">{{ group.hint }}</p>
+    }
+  </fieldset>
+}

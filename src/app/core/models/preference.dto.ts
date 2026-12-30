@@ -9,6 +9,8 @@ export interface PreferenceDto extends PreferenceRequest {
 
 export interface GroupPreferencesDto {
   mine: PreferenceDto | null;
+  from_profile: boolean;
+  has_profile: boolean;
   responses: number;
   participants: number;
   food: Record<string, number>;

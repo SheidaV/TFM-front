@@ -16,6 +16,10 @@
     border: 1px solid $color-border;
     border-radius: $radius;
     background: $color-white;
+
+    & + & {
+      margin-top: 20px;
+    }
   }
 
   &__title {

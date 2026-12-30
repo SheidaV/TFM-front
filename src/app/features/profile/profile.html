@@ -5,10 +5,10 @@
 
     <form [formGroup]="profileForm" (ngSubmit)="updateUser()">
       @if (errorMessage()) {
-        <div class="alert alert--error profile__alert">{{ errorMessage() }}</div>
+        <div class="alert alert--error profile__alert" role="alert">{{ errorMessage() }}</div>
       }
       @if (successMessage()) {
-        <div class="alert alert--success profile__alert">{{ successMessage() }}</div>
+        <div class="alert alert--success profile__alert" role="status">{{ successMessage() }}</div>
       }
 
       <mat-form-field class="form-field" appearance="outline">
@@ -97,5 +97,9 @@
 
       <button mat-flat-button class="profile__submit" type="submit">Guardar cambios</button>
     </form>
+  </div>
+
+  <div class="profile__card">
+    <app-profile-preferences />
   </div>
 </section>

@@ -1,0 +1,19 @@
+@use 'variables' as *;
+
+.profile-preferences {
+  &__title {
+    margin: 0 0 8px;
+    font-size: 20px;
+  }
+
+  &__text {
+    margin: 0 0 12px;
+    color: $color-muted;
+    font-size: 13px;
+  }
+
+  &__submit {
+    width: 100%;
+    margin-top: 24px;
+  }
+}

@@ -1,5 +1,4 @@
 import { Component, computed, input, OnInit, signal } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import {
   activityOptions,
   foodOptions,
@@ -8,6 +7,7 @@ import {
 } from '../../../core/models/preference.dto';
 import { Preferences } from '../../../core/services/preferences';
 import { getErrorMessage } from '../../../core/utils/api-error';
+import { PreferenceFields } from '../preference-fields/preference-fields';
 
 interface SummaryRow {
   label: string;
@@ -16,7 +16,7 @@ interface SummaryRow {
 }
 
 @Component({
-  imports: [ReactiveFormsModule],
+  imports: [PreferenceFields],
   selector: 'app-preferences-form',
   styleUrl: './preferences-form.scss',
   templateUrl: './preferences-form.html',
@@ -24,12 +24,8 @@ interface SummaryRow {
 export class PreferencesForm implements OnInit {
   tripId = input.required<string>();
 
-  foodOptions = foodOptions;
-  activityOptions = activityOptions;
-
-  food = new FormControl<string[]>([], { nonNullable: true });
-  activities = new FormControl<string[]>([], { nonNullable: true });
-  preferencesForm = new FormGroup({ food: this.food, activities: this.activities });
+  food = signal<string[]>([]);
+  activities = signal<string[]>([]);
 
   group = signal<GroupPreferencesDto | null>(null);
   saving = signal(false);
@@ -50,36 +46,41 @@ export class PreferencesForm implements OnInit {
       const group = await this.preferences.get(this.tripId());
       this.group.set(group);
       if (group.mine) {
-        this.preferencesForm.setValue({
-          food: group.mine.food,
-          activities: group.mine.activities,
-        });
+        this.food.set(group.mine.food);
+        this.activities.set(group.mine.activities);
       }
     } catch (error) {
       this.errorMessage.set(getErrorMessage(error));
     }
   }
 
-  isChecked(control: FormControl<string[]>, value: string): boolean {
-    return control.value.includes(value);
-  }
-
-  toggle(control: FormControl<string[]>, value: string): void {
-    const values = control.value;
-    control.setValue(
-      values.includes(value) ? values.filter((v) => v !== value) : [...values, value],
+  async save(event: Event): Promise<void> {
+    event.preventDefault();
+    const message = this.group()?.has_profile
+      ? 'Preferencias guardadas para este viaje'
+      : 'Preferencias guardadas también en tu perfil';
+    await this.run(message, () =>
+      this.preferences.save(this.tripId(), {
+        food: this.food(),
+        activities: this.activities(),
+      }),
     );
-    this.successMessage.set(null);
   }
 
-  async save(): Promise<void> {
+  async useProfile(): Promise<void> {
+    await this.run('Este viaje vuelve a usar las preferencias de tu perfil', () =>
+      this.preferences.useProfile(this.tripId()),
+    );
+  }
+
+  private async run(message: string, action: () => Promise<unknown>): Promise<void> {
     this.errorMessage.set(null);
     this.successMessage.set(null);
     this.saving.set(true);
 
     try {
-      await this.preferences.save(this.tripId(), this.preferencesForm.getRawValue());
-      this.successMessage.set('Preferencias guardadas');
+      await action();
+      this.successMessage.set(message);
       await this.load();
     } catch (error) {
       this.errorMessage.set(getErrorMessage(error));

@@ -3,7 +3,7 @@
   <p class="calendar__subtitle">Todos tus viajes de un vistazo.</p>
 
   @if (errorMessage()) {
-    <div class="alert alert--error">{{ errorMessage() }}</div>
+    <div class="alert alert--error" role="alert">{{ errorMessage() }}</div>
   } @else if (loading()) {
     <p class="calendar__empty">Cargando viajes...</p>
   } @else {

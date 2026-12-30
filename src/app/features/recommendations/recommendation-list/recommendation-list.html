@@ -1,6 +1,6 @@
 <section class="recommendation-list">
   @if (errorMessage()) {
-    <div class="alert alert--error">{{ errorMessage() }}</div>
+    <div class="alert alert--error" role="alert">{{ errorMessage() }}</div>
   }
 
   @if (loading()) {

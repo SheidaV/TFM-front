@@ -2,7 +2,7 @@
   <h2 class="proposal-form__title">{{ proposal() ? 'Editar propuesta' : 'Nueva propuesta' }}</h2>
 
   @if (errorMessage()) {
-    <div class="alert alert--error proposal-form__alert">{{ errorMessage() }}</div>
+    <div class="alert alert--error proposal-form__alert" role="alert">{{ errorMessage() }}</div>
   }
 
   <fieldset class="proposal-form__types">

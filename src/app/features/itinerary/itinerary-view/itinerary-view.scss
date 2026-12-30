@@ -112,6 +112,7 @@
     border: 0;
     background: none;
     color: $color-primary;
+    min-height: 24px;
     font: inherit;
     font-size: 12px;
     cursor: pointer;
@@ -177,6 +178,17 @@
 
     &__side {
       order: -1;
+    }
+  }
+
+  @include mobile {
+    &__item {
+      flex-wrap: wrap;
+      gap: 4px 14px;
+    }
+
+    &__time {
+      flex-basis: 100%;
     }
   }
 }

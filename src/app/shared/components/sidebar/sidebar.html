@@ -1,28 +1,32 @@
-<aside class="sidebar">
+<nav class="sidebar" aria-label="Menú principal">
   <p class="sidebar__label">MI ESPACIO</p>
   <a
     class="sidebar__link"
     routerLink="/dashboard"
     [class.sidebar__link--active]="inTrips()"
     [attr.aria-current]="inTrips() ? 'true' : null"
-    >▣ <span class="sidebar__link-text">Mis viajes</span></a
+    ><span class="sidebar__icon" aria-hidden="true">▣</span>
+    <span class="sidebar__link-text">Mis viajes</span></a
   >
   <a class="sidebar__link" routerLink="/calendar" routerLinkActive="sidebar__link--active"
-    >▦ <span class="sidebar__link-text">Calendario</span></a
+    ><span class="sidebar__icon" aria-hidden="true">▦</span>
+    <span class="sidebar__link-text">Calendario</span></a
   >
   <a
     class="sidebar__link"
     routerLink="/notifications"
     routerLinkActive="sidebar__link--active"
     [attr.aria-label]="'Notificaciones: ' + pendingInvitations() + ' invitaciones pendientes'"
-    >♧ <span class="sidebar__link-text">Notificaciones</span>
+    ><span class="sidebar__icon" aria-hidden="true">♧</span>
+    <span class="sidebar__link-text">Notificaciones</span>
     @if (pendingInvitations() > 0) {
       <span class="count-badge sidebar__badge">{{ pendingInvitations() }}</span>
     }
   </a>
 
   <a class="sidebar__link" routerLink="/profile" routerLinkActive="sidebar__link--active"
-    >◎ <span class="sidebar__link-text">Mi perfil</span></a
+    ><span class="sidebar__icon" aria-hidden="true">◎</span>
+    <span class="sidebar__link-text">Mi perfil</span></a
   >
 
   @if (isAdmin()) {
@@ -32,11 +36,12 @@
       routerLink="/admin"
       routerLinkActive="sidebar__link--active"
       aria-label="Administración"
-      >⚙ <span class="sidebar__link-text">Usuarios y viajes</span></a
+      ><span class="sidebar__icon" aria-hidden="true">⚙</span>
+      <span class="sidebar__link-text">Usuarios y viajes</span></a
     >
   }
 
   <div class="sidebar__current-trip">
     <!-----current trips-->
   </div>
-</aside>
+</nav>

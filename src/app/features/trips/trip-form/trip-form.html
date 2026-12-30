@@ -14,7 +14,7 @@
 
     <form [formGroup]="tripForm" (ngSubmit)="save()">
       @if (errorMessage()) {
-        <div class="alert alert--error trip-form__alert">{{ errorMessage() }}</div>
+        <div class="alert alert--error trip-form__alert" role="alert">{{ errorMessage() }}</div>
       }
 
       <label for="name">Nombre del viaje</label>
@@ -37,8 +37,8 @@
       <app-place-autocomplete inputId="destination" [formControl]="destination" />
       @if (oldDestination() && !destination.value) {
         <div class="form-hint">
-          Destino actual: <b>{{ oldDestination() }}</b
-          >. Vuelve a buscarlo y elígelo de la lista para poder verlo en el mapa.
+          Destino actual: <b>{{ oldDestination() }}</b>. Vuelve a buscarlo y elígelo de la lista
+          para poder verlo en el mapa.
         </div>
       }
       @if (destination.errors && isValidForm() === false) {

@@ -38,7 +38,7 @@
   }
 
   @if (errorMessage()) {
-    <div class="alert alert--error proposal-list__alert">{{ errorMessage() }}</div>
+    <div class="alert alert--error proposal-list__alert" role="alert">{{ errorMessage() }}</div>
   }
 
   @if (loading()) {
@@ -81,7 +81,7 @@
               }
             </div>
 
-            <h3 class="proposal-card__title">{{ proposal.title }}</h3>
+            <h2 class="proposal-card__title">{{ proposal.title }}</h2>
             @if (proposal.description) {
               <p class="proposal-card__description">{{ proposal.description }}</p>
             }

@@ -2,10 +2,12 @@
   <h1 class="notifications__title">Notificaciones</h1>
 
   @if (errorMessage()) {
-    <div class="alert alert--error notifications__alert">{{ errorMessage() }}</div>
+    <div class="alert alert--error notifications__alert" role="alert">{{ errorMessage() }}</div>
   }
   @if (successMessage()) {
-    <div class="alert alert--success notifications__alert">{{ successMessage() }}</div>
+    <div class="alert alert--success notifications__alert" role="status">
+      {{ successMessage() }}
+    </div>
   }
 
   <h2 class="notifications__subtitle">Invitaciones a viajes</h2>

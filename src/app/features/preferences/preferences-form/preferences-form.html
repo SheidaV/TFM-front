@@ -1,61 +1,46 @@
 <div class="preferences-form">
-  <form class="preferences-form__panel" [formGroup]="preferencesForm" (ngSubmit)="save()">
+  <form class="preferences-form__panel" (submit)="save($event)">
     <h2 class="preferences-form__title">Mis preferencias</h2>
     <p class="preferences-form__text">
       Solo el resumen del grupo es visible para los demás, no lo que marca cada persona.
     </p>
 
     @if (errorMessage()) {
-      <div class="alert alert--error preferences-form__alert">{{ errorMessage() }}</div>
+      <div class="alert alert--error preferences-form__alert" role="alert">
+        {{ errorMessage() }}
+      </div>
     }
     @if (successMessage()) {
-      <div class="alert alert--success preferences-form__alert">{{ successMessage() }}</div>
+      <div class="alert alert--success preferences-form__alert" role="status">
+        {{ successMessage() }}
+      </div>
     }
 
-    <fieldset class="preferences-form__group">
-      <legend class="preferences-form__legend">Alimentación</legend>
-      <div class="preferences-form__options">
-        @for (option of foodOptions; track option.value) {
-          <label
-            class="preferences-form__chip"
-            [class.preferences-form__chip--checked]="isChecked(food, option.value)"
-          >
-            <input
-              class="preferences-form__checkbox"
-              type="checkbox"
-              [checked]="isChecked(food, option.value)"
-              (change)="toggle(food, option.value)"
-            />
-            {{ option.label }}
-          </label>
+    @if (group(); as group) {
+      <p class="preferences-form__status">
+        @if (!group.has_profile) {
+          Se guardarán también en tu perfil y se usarán en todos tus viajes.
+        } @else if (group.from_profile) {
+          Estás usando las preferencias de tu perfil. Si las cambias aquí, solo cambian en este
+          viaje.
+        } @else {
+          Estas preferencias son solo para este viaje.
         }
-      </div>
-      <p class="form-hint">Déjalo vacío si no tienes ninguna restricción.</p>
-    </fieldset>
+      </p>
+    }
 
-    <fieldset class="preferences-form__group">
-      <legend class="preferences-form__legend">Intereses</legend>
-      <div class="preferences-form__options">
-        @for (option of activityOptions; track option.value) {
-          <label
-            class="preferences-form__chip"
-            [class.preferences-form__chip--checked]="isChecked(activities, option.value)"
-          >
-            <input
-              class="preferences-form__checkbox"
-              type="checkbox"
-              [checked]="isChecked(activities, option.value)"
-              (change)="toggle(activities, option.value)"
-            />
-            {{ option.label }}
-          </label>
-        }
-      </div>
-    </fieldset>
+    <app-preference-fields [(food)]="food" [(activities)]="activities" />
 
-    <button class="btn preferences-form__submit" type="submit" [disabled]="saving()">
-      {{ group()?.mine ? 'Guardar cambios' : 'Guardar preferencias' }}
-    </button>
+    <div class="preferences-form__actions">
+      <button class="btn" type="submit" [disabled]="saving() || !group()">
+        {{ group()?.has_profile ? 'Guardar para este viaje' : 'Guardar preferencias' }}
+      </button>
+      @if (group()?.has_profile && !group()?.from_profile) {
+        <button class="btn btn--outline" type="button" [disabled]="saving()" (click)="useProfile()">
+          Usar las de mi perfil
+        </button>
+      }
+    </div>
   </form>
 
   <aside class="preferences-form__panel">

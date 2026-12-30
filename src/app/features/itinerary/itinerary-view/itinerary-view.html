@@ -14,12 +14,12 @@
 
       @for (day of itinerary.days; track day.date) {
         <article class="itinerary__day" [class.itinerary__day--outside]="day.outside_trip">
-          <h3 class="itinerary__day-title">
+          <h2 class="itinerary__day-title">
             {{ day.date | date: 'EEEE d MMMM' }}
             @if (day.outside_trip) {
               <span class="itinerary__outside">Fuera de las fechas del viaje</span>
             }
-          </h3>
+          </h2>
 
           @for (item of ongoing(day); track item.id) {
             <p class="itinerary__ongoing">
@@ -74,10 +74,10 @@
       }
 
       @if (editing(); as current) {
-        <form class="itinerary__panel" [formGroup]="slotForm" (ngSubmit)="save()">
-          <h3 class="itinerary__panel-title">
+        <form #slotPanel class="itinerary__panel" [formGroup]="slotForm" (ngSubmit)="save()">
+          <h2 class="itinerary__panel-title">
             {{ current.kind === 'add' ? 'Añadir' : 'Editar' }}: {{ editingTitle(current) }}
-          </h3>
+          </h2>
 
           @if (errorMessage()) {
             <div class="alert alert--error itinerary__alert" role="alert">
@@ -90,6 +90,7 @@
 
           <label for="slot-date">{{ multiDay() ? 'Día de inicio' : 'Día' }}</label>
           <select
+            #firstField
             id="slot-date"
             class="itinerary__select"
             [formControl]="date"
@@ -144,7 +145,7 @@
       }
 
       <div class="itinerary__panel">
-        <h3 class="itinerary__panel-title">Propuestas por programar</h3>
+        <h2 class="itinerary__panel-title">Propuestas por programar</h2>
         <p class="itinerary__note">Ordenadas por la valoración del grupo.</p>
         @for (proposal of available(); track proposal.id) {
           <div class="itinerary__available">
@@ -167,5 +168,5 @@
     </aside>
   </section>
 } @else if (errorMessage()) {
-  <div class="alert alert--error">{{ errorMessage() }}</div>
+  <div class="alert alert--error" role="alert">{{ errorMessage() }}</div>
 }

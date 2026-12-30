@@ -1,14 +1,14 @@
-<main class="register">
+<div class="register">
   <section class="register__card">
-    <h2 class="register__title">Crea tu cuenta</h2>
+    <h1 class="register__title">Crea tu cuenta</h1>
     <p class="register__text">Regístrate para empezar a planificar viajes en grupo.</p>
 
     <form [formGroup]="registerForm" (ngSubmit)="register()">
       @if (errorMessage()) {
-        <div class="alert alert--error register__alert">{{ errorMessage() }}</div>
+        <div class="alert alert--error register__alert" role="alert">{{ errorMessage() }}</div>
       }
       @if (successMessage()) {
-        <div class="alert alert--success register__alert">{{ successMessage() }}</div>
+        <div class="alert alert--success register__alert" role="status">{{ successMessage() }}</div>
       }
 
       <mat-form-field class="form-field" appearance="outline">
@@ -102,4 +102,4 @@
     <div class="separator"></div>
     <p class="register__login-link">¿Ya tienes cuenta? <a routerLink="/login">Iniciar sesión</a></p>
   </section>
-</main>
+</div>

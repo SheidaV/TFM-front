@@ -1,5 +1,16 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, input, OnInit, signal } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  Injector,
+  input,
+  OnInit,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import {
   ItineraryDay,
@@ -64,6 +75,10 @@ export class ItineraryView implements OnInit {
     start_time: this.startTime,
     end_time: this.endTime,
   });
+
+  private injector = inject(Injector);
+  private slotPanel = viewChild<ElementRef<HTMLFormElement>>('slotPanel');
+  private firstField = viewChild<ElementRef<HTMLSelectElement>>('firstField');
 
   constructor(private itineraryService: Itinerary) {}
 
@@ -135,6 +150,7 @@ export class ItineraryView implements OnInit {
     });
     this.multiDay.set(false);
     this.editing.set({ kind: 'add', proposal });
+    this.showForm();
   }
 
   startEdit(item: ItineraryItem, date: string): void {
@@ -147,6 +163,18 @@ export class ItineraryView implements OnInit {
     });
     this.multiDay.set(item.end_date !== null);
     this.editing.set({ kind: 'edit', item });
+    this.showForm();
+  }
+
+  // on small screens the form can be out of view
+  private showForm(): void {
+    afterNextRender(
+      () => {
+        this.slotPanel()?.nativeElement.scrollIntoView?.({ block: 'nearest' });
+        this.firstField()?.nativeElement.focus({ preventScroll: true });
+      },
+      { injector: this.injector },
+    );
   }
 
   cancel(): void {

@@ -72,8 +72,17 @@
   }
 
   @include mobile {
+    height: 60px;
     padding: 0 16px;
 
+    &__brand {
+      font-size: 20px;
+      white-space: nowrap;
+    }
+
+    // the menu already shows them
+    &__icon-button,
+    &__badge,
     &__user-name {
       display: none;
     }

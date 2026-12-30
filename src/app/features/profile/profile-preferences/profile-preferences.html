@@ -1,0 +1,20 @@
+<form (submit)="save($event)">
+  <h2 class="profile-preferences__title">Mis preferencias</h2>
+  <p class="profile-preferences__text">
+    Se usan en todos tus viajes, salvo en los que las cambies. El grupo solo ve cuántas personas han
+    marcado cada opción.
+  </p>
+
+  @if (errorMessage()) {
+    <div class="alert alert--error" role="alert">{{ errorMessage() }}</div>
+  }
+  @if (successMessage()) {
+    <div class="alert alert--success" role="status">{{ successMessage() }}</div>
+  }
+
+  <app-preference-fields [(food)]="food" [(activities)]="activities" />
+
+  <button class="btn profile-preferences__submit" type="submit" [disabled]="saving() || !loaded()">
+    Guardar preferencias
+  </button>
+</form>

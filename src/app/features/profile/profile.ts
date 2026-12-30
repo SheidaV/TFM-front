@@ -11,6 +11,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { Users } from '../../core/services/users';
 import { getErrorMessage } from '../../core/utils/api-error';
+import { ProfilePreferences } from './profile-preferences/profile-preferences';
 
 type ProfileFormModel = {
   name: FormControl<string>;
@@ -21,7 +22,13 @@ type ProfileFormModel = {
 };
 
 @Component({
-  imports: [ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatButtonModule],
+  imports: [
+    ReactiveFormsModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatButtonModule,
+    ProfilePreferences,
+  ],
   selector: 'app-profile',
   styleUrl: './profile.scss',
   templateUrl: './profile.html',

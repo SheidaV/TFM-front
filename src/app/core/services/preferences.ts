@@ -6,6 +6,8 @@ import { GroupPreferencesDto, PreferenceDto, PreferenceRequest } from '../models
 
 @Injectable({ providedIn: 'root' })
 export class Preferences {
+  private profileUrl = `${environment.apiUrl}/users/me/preferences`;
+
   constructor(private http: HttpClient) {}
 
   private url(tripId: string): string {
@@ -18,5 +20,17 @@ export class Preferences {
 
   save(tripId: string, preferences: PreferenceRequest): Promise<PreferenceDto> {
     return firstValueFrom(this.http.put<PreferenceDto>(this.url(tripId), preferences));
+  }
+
+  useProfile(tripId: string): Promise<void> {
+    return firstValueFrom(this.http.delete<void>(this.url(tripId)));
+  }
+
+  getProfile(): Promise<PreferenceDto | null> {
+    return firstValueFrom(this.http.get<PreferenceDto | null>(this.profileUrl));
+  }
+
+  saveProfile(preferences: PreferenceRequest): Promise<PreferenceDto> {
+    return firstValueFrom(this.http.put<PreferenceDto>(this.profileUrl, preferences));
   }
 }

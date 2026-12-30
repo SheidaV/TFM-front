@@ -1,6 +1,6 @@
 <section class="trip-detail">
   @if (errorMessage()) {
-    <div class="alert alert--error trip-detail__alert">{{ errorMessage() }}</div>
+    <div class="alert alert--error trip-detail__alert" role="alert">{{ errorMessage() }}</div>
     <a routerLink="/dashboard">← Volver a mis viajes</a>
   }
 
@@ -96,6 +96,9 @@
               [lon]="trip.destination_lon"
               [label]="trip.destination"
             />
+            <a class="trip-detail__map-link" [href]="googleMapsUrl()" target="_blank" rel="noopener"
+              >Ver en Google Maps ↗</a
+            >
           } @else {
             {{ trip.destination }}
           }
@@ -108,11 +111,6 @@
             Viaje compartido · {{ statusLabels[status()!] }} ·
             {{ isOwner() ? 'Organizas tú' : 'Participas' }}
           </p>
-          @if (googleMapsUrl(); as url) {
-            <a class="trip-detail__maps-link" [href]="url" target="_blank" rel="noopener"
-              >Ver en Google Maps ↗</a
-            >
-          }
         </div>
       </article>
 
