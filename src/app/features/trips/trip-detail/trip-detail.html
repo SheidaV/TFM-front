@@ -57,7 +57,7 @@
         class="trip-detail__tab"
         [class.trip-detail__tab--active]="tab() === 'proposals'"
         [attr.aria-current]="tab() === 'proposals' ? 'page' : null"
-        (click)="tab.set('proposals')"
+        (click)="openProposals(null)"
       >
         Propuestas
       </button>
@@ -159,7 +159,7 @@
       </div>
     } @else if (tab() === 'proposals') {
       <div class="trip-detail__section">
-        <app-proposal-list [tripId]="trip.id" [near]="near()" />
+        <app-proposal-list [tripId]="trip.id" [near]="near()" [focusId]="focusedProposal()" />
       </div>
     } @else if (tab() === 'votes') {
       <div class="trip-detail__section">
@@ -176,7 +176,7 @@
       </div>
     } @else {
       <div class="trip-detail__section">
-        <app-itinerary-view [tripId]="trip.id" />
+        <app-itinerary-view [tripId]="trip.id" (proposalOpened)="openProposals($event)" />
       </div>
     }
   }

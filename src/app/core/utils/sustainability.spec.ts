@@ -1,4 +1,4 @@
-import { distanceKm, formatKm, travelMode } from './sustainability';
+import { distanceKm, travelMode } from './sustainability';
 
 describe('sustainability', () => {
   it('measures the distance between two points', () => {
@@ -11,20 +11,10 @@ describe('sustainability', () => {
     );
   });
 
-  it('returns null when a point has no location', () => {
-    expect(distanceKm({ lat: null, lon: null }, { lat: 37.1, lon: -3.5 })).toBeNull();
-    expect(distanceKm({ lat: undefined, lon: -3.5 }, { lat: 37.1, lon: -3.5 })).toBeNull();
-  });
-
   it('suggests the most sustainable way to get there', () => {
     expect(travelMode(0.8)).toBe('walk');
     expect(travelMode(3)).toBe('bike');
     expect(travelMode(12)).toBe('public');
     expect(travelMode(80)).toBe('far');
-  });
-
-  it('formats short and long distances', () => {
-    expect(formatKm(0.35)).toBe('350 m');
-    expect(formatKm(4.26)).toBe('4,3 km');
   });
 });

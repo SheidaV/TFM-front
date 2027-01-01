@@ -4,6 +4,7 @@ export interface RecommendationDto {
   proposal_id: string;
   title: string;
   type: ProposalType;
+  location: string | null;
   location_lat: number | null;
   location_lon: number | null;
   // null = not enough data

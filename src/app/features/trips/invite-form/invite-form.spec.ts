@@ -34,7 +34,7 @@ describe('InviteForm', () => {
     vi.useRealTimers();
   });
 
-  it('choosing a suggestion shows who will be invited without inviting yet', () => {
+  it('choosing a suggestion does not invite yet', () => {
     type('ma');
     http.expectOne(`${url}?q=ma`).flush([
       { alias: 'mario', status: 'pending' },

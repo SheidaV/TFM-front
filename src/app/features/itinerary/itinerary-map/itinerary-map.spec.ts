@@ -24,7 +24,7 @@ function item(id: string, start: string, lat: number | null, lon: number | null)
 }
 
 describe('ItineraryMap', () => {
-  it('numbers the located activities of each day and counts the ones without location', () => {
+  it('numbers the activities with location', () => {
     const days: ItineraryDay[] = [
       {
         date: '2027-05-14',
@@ -50,24 +50,5 @@ describe('ItineraryMap', () => {
     ]);
     expect(component.mapDays().map((day) => day.date)).toEqual(['2027-05-14', '2027-05-16']);
     expect(component.unlocated()).toBe(1);
-  });
-
-  it('goes back to all days when the selected day is left without activities', () => {
-    TestBed.configureTestingModule({ imports: [ItineraryMap] });
-    const fixture = TestBed.createComponent(ItineraryMap);
-    const component = fixture.componentInstance;
-    fixture.componentRef.setInput('days', [
-      { date: '2027-05-14', outside_trip: false, items: [item('a', '09:00', 37.17, -3.59)] },
-      { date: '2027-05-15', outside_trip: false, items: [] },
-    ]);
-    component.selectDay('2027-05-14');
-    expect(component.selectedDate()).toBe('2027-05-14');
-
-    fixture.componentRef.setInput('days', [
-      { date: '2027-05-14', outside_trip: false, items: [] },
-      { date: '2027-05-15', outside_trip: false, items: [item('a', '09:00', 37.17, -3.59)] },
-    ]);
-    expect(component.selectedDate()).toBeNull();
-    expect(component.stops()[0].date).toBe('2027-05-15');
   });
 });

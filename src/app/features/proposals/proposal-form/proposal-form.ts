@@ -23,6 +23,11 @@ export class ProposalForm implements OnInit {
 
   foodOptions = foodOptions;
   activityOptions = activityOptions;
+  titleExamples: Record<ProposalType, string> = {
+    activity: 'Visita a la Alhambra',
+    restaurant: 'Cena en Bodegas Castañeda',
+    accommodation: 'Hostal en el centro',
+  };
 
   type = new FormControl<ProposalType>('activity', { nonNullable: true });
   title = new FormControl('', {
@@ -64,10 +69,9 @@ export class ProposalForm implements OnInit {
       title: proposal.title,
       description: proposal.description ?? '',
       cost: proposal.cost,
-      location:
-        proposal.location && proposal.location_lat !== null && proposal.location_lon !== null
-          ? { name: proposal.location, lat: proposal.location_lat, lon: proposal.location_lon }
-          : null,
+      location: proposal.location
+        ? { name: proposal.location, lat: proposal.location_lat, lon: proposal.location_lon }
+        : null,
       diet_tags: proposal.diet_tags,
       activity_tags: proposal.activity_tags,
     });

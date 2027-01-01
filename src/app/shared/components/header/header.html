@@ -1,6 +1,6 @@
 <header class="topbar">
   <a class="topbar__brand" [routerLink]="loggedIn() ? '/dashboard' : '/login'"
-    ><span class="topbar__brand-mark">◉</span> WePlanet</a
+    ><img class="topbar__brand-mark" src="logo.svg" alt="" width="34" height="34" /> WePlanet</a
   >
 
   @if (loggedIn()) {

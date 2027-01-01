@@ -1,7 +1,8 @@
 export interface Place {
   name: string;
-  lat: number;
-  lon: number;
+  // null = typed by hand, the search was not available
+  lat: number | null;
+  lon: number | null;
   type?: string;
 }
 

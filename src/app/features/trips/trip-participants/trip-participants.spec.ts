@@ -41,7 +41,7 @@ describe('TripParticipants', () => {
     expect(req.request.body).toEqual({ identifier: 'test3' });
   });
 
-  it('shows an accepted invitation without reloading the page', async () => {
+  it('shows an accepted invitation without reloading', async () => {
     fixture.destroy();
     http.match(url);
     vi.useFakeTimers();

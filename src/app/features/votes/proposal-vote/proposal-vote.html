@@ -1,6 +1,10 @@
 <div class="proposal-vote">
   <p class="proposal-vote__question" [id]="'vote-' + proposal().id">
-    ¿Te gustaría hacer este plan?
+    {{
+      proposal().type === 'accommodation'
+        ? '¿Te gustaría alojarte aquí?'
+        : '¿Te gustaría hacer este plan?'
+    }}
   </p>
   <div class="proposal-vote__scale" role="group" [attr.aria-labelledby]="'vote-' + proposal().id">
     @for (value of values; track value) {

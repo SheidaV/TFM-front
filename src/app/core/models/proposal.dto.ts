@@ -1,4 +1,4 @@
-export type ProposalType = 'activity' | 'restaurant';
+export type ProposalType = 'activity' | 'restaurant' | 'accommodation';
 
 export interface ProposalRequest {
   type: ProposalType;
@@ -36,4 +36,5 @@ export type VoteValue = 1 | 2 | 3 | 4 | 5;
 export const proposalTypeLabels: Record<ProposalType, string> = {
   activity: 'Actividad',
   restaurant: 'Restaurante',
+  accommodation: 'Alojamiento',
 };

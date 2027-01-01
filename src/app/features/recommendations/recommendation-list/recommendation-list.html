@@ -11,8 +11,9 @@
       <p>
         Cada propuesta recibe de 0 a 100 puntos según tres criterios: los votos del grupo (50 %), si
         encaja con los intereses de las personas (25 %) y si su coste cabe en el presupuesto diario
-        (25 %). Si falta algún dato, ese criterio no cuenta y el resto se reparte su peso. Los
-        restaurantes que no confirman una dieta del grupo aparecen al final con un aviso.
+        (25 %); en los alojamientos se usa el precio por noche. Si falta algún dato, ese criterio no
+        cuenta y el resto se reparte su peso. Los restaurantes que no confirman una dieta del grupo
+        aparecen al final con un aviso.
       </p>
       <p>
         La sostenibilidad es informativa y no cambia la puntuación: indica la distancia de cada
@@ -35,6 +36,15 @@
               <span class="recommendation-card__type">Sin datos suficientes</span>
             }
           </div>
+
+          @if (item.location) {
+            <p class="recommendation-card__location">
+              ⌖
+              <a [href]="mapsUrl(item.location)" target="_blank" rel="noopener">{{
+                item.location
+              }}</a>
+            </p>
+          }
 
           @if (item.warning) {
             <p class="recommendation-card__warning" role="note">{{ item.warning }}</p>

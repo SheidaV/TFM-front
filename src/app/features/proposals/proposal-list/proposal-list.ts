@@ -1,10 +1,20 @@
 import { DecimalPipe } from '@angular/common';
-import { Component, computed, input, OnInit, signal } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  inject,
+  Injector,
+  input,
+  OnInit,
+  signal,
+} from '@angular/core';
 import { activityOptions, foodOptions } from '../../../core/models/preference.dto';
 import { ProposalDto, ProposalType, proposalTypeLabels } from '../../../core/models/proposal.dto';
 import { Places } from '../../../core/services/places';
 import { Proposals } from '../../../core/services/proposals';
 import { getErrorMessage } from '../../../core/utils/api-error';
+import { textParts } from '../../../core/utils/text-parts';
 import { ProposalVote } from '../../votes/proposal-vote/proposal-vote';
 import { ProposalForm } from '../proposal-form/proposal-form';
 
@@ -23,6 +33,8 @@ const tagLabels = Object.fromEntries(
 export class ProposalList implements OnInit {
   tripId = input.required<string>();
   near = input<{ lat: number; lon: number } | null>(null);
+  // proposal opened from the itinerary
+  focusId = input<string | null>(null);
 
   proposals = signal<ProposalDto[]>([]);
   filter = signal<ProposalFilter>('all');
@@ -32,6 +44,9 @@ export class ProposalList implements OnInit {
   errorMessage = signal<string | null>(null);
 
   typeLabels = proposalTypeLabels;
+  textParts = textParts;
+
+  private injector = inject(Injector);
 
   visibleProposals = computed(() => {
     const filter = this.filter();
@@ -43,11 +58,23 @@ export class ProposalList implements OnInit {
   async ngOnInit() {
     try {
       this.proposals.set(await this.proposalsService.getAll(this.tripId()));
+      this.showFocused();
     } catch (error) {
       this.errorMessage.set(getErrorMessage(error));
     } finally {
       this.loading.set(false);
     }
+  }
+
+  private showFocused(): void {
+    afterNextRender(
+      () => {
+        const card = document.getElementById(`proposal-${this.focusId()}`);
+        card?.scrollIntoView?.({ block: 'center' });
+        card?.focus({ preventScroll: true });
+      },
+      { injector: this.injector },
+    );
   }
 
   count(type: ProposalType): number {
@@ -91,7 +118,7 @@ export class ProposalList implements OnInit {
     const names =
       diets.length > 1 ? `${diets.slice(0, -1).join(', ')} y ${diets.at(-1)}` : diets[0];
     const people = proposal.affected_people;
-    return `Sin información - confirmar opciones ${names} (${people} ${people === 1 ? 'persona' : 'personas'})`;
+    return `Sin información - confirmar opciones: ${names} (${people} ${people === 1 ? 'persona' : 'personas'})`;
   }
 
   mapsUrl(proposal: ProposalDto): string | null {

@@ -2,6 +2,7 @@ import { PercentPipe } from '@angular/common';
 import { Component, input, OnInit, signal } from '@angular/core';
 import { proposalTypeLabels } from '../../../core/models/proposal.dto';
 import { RecommendationDto } from '../../../core/models/recommendation.dto';
+import { Places } from '../../../core/services/places';
 import { Recommendations } from '../../../core/services/recommendations';
 import { getErrorMessage } from '../../../core/utils/api-error';
 import {
@@ -27,6 +28,7 @@ export class RecommendationList implements OnInit {
   loading = signal(true);
   errorMessage = signal<string | null>(null);
   typeLabels = proposalTypeLabels;
+  mapsUrl = Places.googleMapsPlaceUrl;
   criterionLabels: Record<string, string> = {
     votes: 'Votos',
     interests: 'Intereses',
@@ -41,7 +43,7 @@ export class RecommendationList implements OnInit {
     if (km === null) {
       return null;
     }
-    return `A ${formatKm(km)} del centro de ${this.destinationLabel().split(',')[0]}: se puede llegar ${travelModeLabels[travelMode(km)]}.`;
+    return `A ${formatKm(km)} del centro de ${this.destinationLabel().split(',')[0]}: por la distancia, se recomienda ir ${travelModeLabels[travelMode(km)]}.`;
   }
 
   constructor(private recommendationsService: Recommendations) {}

@@ -13,17 +13,20 @@ import {
 } from '@angular/core';
 import * as L from 'leaflet';
 import { ItineraryDay } from '../../../core/models/itinerary.dto';
-import { formatSlot } from '../../../core/utils/itinerary-slot';
+import { formatSlot, isStay } from '../../../core/utils/itinerary-slot';
 
 export interface MapStop {
   date: string;
-  order: number;
+  // null for accommodations, they are not part of the route
+  order: number | null;
+  until: string;
   title: string;
   time: string;
   lat: number;
   lon: number;
 }
 
+const stayColor = '#12355b';
 const dayColors = ['#1565c0', '#c2185b', '#2e7d32', '#8f5300', '#5b3fb0', '#00838f'];
 
 @Component({
@@ -46,9 +49,11 @@ export class ItineraryMap implements OnDestroy {
             Number.isFinite(item.proposal.location_lat) &&
             Number.isFinite(item.proposal.location_lon),
         )
+        .sort((a, b) => Number(isStay(a)) - Number(isStay(b)))
         .map((item, index) => ({
           date: day.date,
-          order: index + 1,
+          order: isStay(item) ? null : index + 1,
+          until: isStay(item) ? (item.end_date ?? day.date) : day.date,
           title: item.proposal.title,
           time: formatSlot(item),
           lat: item.proposal.location_lat!,
@@ -58,10 +63,9 @@ export class ItineraryMap implements OnDestroy {
   );
 
   mapDays = computed(() => {
-    const dates = new Set(this.stops().map((stop) => stop.date));
     return this.days()
       .map((day, index) => ({ date: day.date, color: dayColors[index % dayColors.length] }))
-      .filter((day) => dates.has(day.date));
+      .filter((day) => this.stops().some((stop) => this.isOn(stop, day.date)));
   });
 
   selectedDate = computed(() => {
@@ -80,12 +84,13 @@ export class ItineraryMap implements OnDestroy {
   constructor() {
     afterNextRender(() => this.createMap());
 
-    effect(() => {
+    effect((onCleanup) => {
       const map = this.map();
       const stops = this.stops();
       const selected = this.selectedDate();
       if (map) {
-        setTimeout(() => this.draw(map, stops, selected));
+        const timer = setTimeout(() => this.draw(map, stops, selected));
+        onCleanup(() => clearTimeout(timer));
       }
     });
   }
@@ -96,6 +101,10 @@ export class ItineraryMap implements OnDestroy {
 
   ngOnDestroy(): void {
     this.map()?.remove();
+  }
+
+  private isOn(stop: MapStop, date: string): boolean {
+    return stop.date <= date && date <= stop.until;
   }
 
   private createMap(): void {
@@ -112,10 +121,10 @@ export class ItineraryMap implements OnDestroy {
     map.invalidateSize();
     this.layers.clearLayers();
     const colors = new Map(this.mapDays().map((day) => [day.date, day.color]));
-    const visible = stops.filter((stop) => !selected || stop.date === selected);
+    const visible = stops.filter((stop) => !selected || this.isOn(stop, selected));
 
     for (const [date, color] of colors) {
-      const route = visible.filter((stop) => stop.date === date);
+      const route = visible.filter((stop) => stop.order !== null && stop.date === date);
       if (route.length > 1) {
         L.polyline(
           route.map((stop) => [stop.lat, stop.lon]),
@@ -123,17 +132,11 @@ export class ItineraryMap implements OnDestroy {
         ).addTo(this.layers);
       }
       for (const stop of route) {
-        L.marker([stop.lat, stop.lon], {
-          title: `${stop.order}. ${stop.title}`,
-          icon: L.divIcon({
-            className: 'itinerary-map__marker',
-            html: `<span style="background:${color}">${stop.order}</span>`,
-            iconSize: [26, 26],
-          }),
-        })
-          .bindTooltip(`${stop.order}. ${stop.title} · ${stop.time}`)
-          .addTo(this.layers);
+        this.addMarker(stop, `${stop.order}`, color, `${stop.order}. ${stop.title}`);
       }
+    }
+    for (const stop of visible.filter((s) => s.order === null)) {
+      this.addMarker(stop, '🏠', stayColor, `Alojamiento: ${stop.title}`);
     }
 
     if (visible.length > 0) {
@@ -142,5 +145,18 @@ export class ItineraryMap implements OnDestroy {
         maxZoom: 15,
       });
     }
+  }
+
+  private addMarker(stop: MapStop, symbol: string, color: string, title: string): void {
+    L.marker([stop.lat, stop.lon], {
+      title,
+      icon: L.divIcon({
+        className: 'itinerary-map__marker',
+        html: `<span style="background:${color}">${symbol}</span>`,
+        iconSize: [26, 26],
+      }),
+    })
+      .bindTooltip(`${title} · ${stop.time}`)
+      .addTo(this.layers);
   }
 }

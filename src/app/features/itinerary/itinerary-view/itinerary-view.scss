@@ -27,6 +27,16 @@
     font-size: 13px;
   }
 
+  &__stay {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 0 0 10px;
+    padding: 8px 10px;
+    border-radius: $radius-small;
+    background: $color-owner-soft;
+  }
+
   &__route {
     margin: 12px 0 0;
     color: $color-success;
@@ -95,6 +105,25 @@
 
   &__title {
     font-size: 14px;
+
+    &--link {
+      padding: 0;
+      border: 0;
+      background: none;
+      color: $color-text;
+      font-family: inherit;
+      font-weight: 700;
+      text-align: left;
+      text-decoration: underline;
+      text-decoration-color: $color-border-input;
+      text-underline-offset: 3px;
+      cursor: pointer;
+
+      &:hover {
+        color: $color-primary;
+        text-decoration-color: currentcolor;
+      }
+    }
   }
 
   &__meta {

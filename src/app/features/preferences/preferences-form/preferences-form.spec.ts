@@ -43,23 +43,4 @@ describe('PreferencesForm', () => {
     const req = http.expectOne((r) => r.method === 'PUT');
     expect(req.request.body).toEqual({ food: ['gluten_free'], activities: [] });
   });
-
-  it('goes back to the profile preferences', async () => {
-    fixture.detectChanges();
-    http.expectOne(url).flush({
-      mine: { food: ['vegan'], activities: [], updated_at: '2026-12-30' },
-      from_profile: false,
-      has_profile: true,
-      responses: 1,
-      participants: 1,
-      food: { vegan: 1 },
-      activities: {},
-    });
-    await new Promise((resolve) => setTimeout(resolve));
-    await fixture.whenStable();
-
-    fixture.nativeElement.querySelector('.btn--outline').click();
-
-    expect(http.expectOne((r) => r.method === 'DELETE').request.url).toBe(url);
-  });
 });

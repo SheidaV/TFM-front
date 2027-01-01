@@ -46,6 +46,7 @@ export class TripDetail implements OnInit {
   trip = signal<TripDto | null>(null);
   errorMessage = signal<string | null>(null);
   tab = signal<TripTab>('summary');
+  focusedProposal = signal<string | null>(null);
   tabLabels: Record<TripTab, string> = {
     summary: 'Resumen',
     participants: 'Participantes',
@@ -97,6 +98,11 @@ export class TripDetail implements OnInit {
 
   async ngOnInit() {
     await this.loadTrip();
+  }
+
+  openProposals(focusId: string | null): void {
+    this.focusedProposal.set(focusId);
+    this.tab.set('proposals');
   }
 
   async loadTrip(): Promise<void> {

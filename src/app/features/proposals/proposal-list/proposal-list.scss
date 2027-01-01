@@ -70,6 +70,7 @@
 
 .proposal-card {
   position: relative;
+  scroll-margin: 80px;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -118,6 +119,11 @@
       background: $color-warning-soft;
       color: $color-warning;
     }
+
+    &--accommodation {
+      background: $color-owner-soft;
+      color: $color-owner;
+    }
   }
 
   &__cost {
@@ -129,6 +135,16 @@
   &__title {
     margin: 0;
     font-size: 17px;
+  }
+
+  &--focused {
+    border-color: $color-primary;
+    box-shadow: 0 0 0 2px $color-primary-soft;
+  }
+
+  &__description {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
   }
 
   &__description,

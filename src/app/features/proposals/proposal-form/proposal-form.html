@@ -19,15 +19,19 @@
     >
       <input type="radio" value="restaurant" [formControl]="type" /> Restaurante
     </label>
+    <label
+      class="proposal-form__type"
+      [class.proposal-form__type--checked]="type.value === 'accommodation'"
+    >
+      <input type="radio" value="accommodation" [formControl]="type" /> Alojamiento
+    </label>
   </fieldset>
 
   <label for="proposal-title">Título</label>
   <input
     id="proposal-title"
     type="text"
-    [placeholder]="
-      type.value === 'restaurant' ? 'Cena en Bodegas Castañeda' : 'Visita a la Alhambra'
-    "
+    [placeholder]="titleExamples[type.value]"
     [formControl]="title"
   />
   @if (title.errors && isValidForm() === false) {
@@ -51,7 +55,11 @@
     id="proposal-description"
     class="proposal-form__textarea"
     rows="3"
-    placeholder="Horario, por qué te apetece, enlace a la web..."
+    [placeholder]="
+      type.value === 'accommodation'
+        ? 'Enlace o localizador de la reserva, habitaciones, cómo llegar...'
+        : 'Horario, por qué te apetece, enlace a la web o a la reserva...'
+    "
     [formControl]="description"
   ></textarea>
   @if (description.errors && isValidForm() === false) {
@@ -68,12 +76,20 @@
         placeholder="Busca el lugar"
         scope="any"
         [near]="near()"
+        describedBy="proposal-location-hint"
         [formControl]="location"
       />
+      <p class="form-hint" id="proposal-location-hint">
+        Sirve para mostrarla en el mapa del itinerario, enlazarla a Google Maps y calcular la
+        distancia. Elige una de las sugerencias.
+      </p>
     </div>
     <div>
       <label for="proposal-cost"
-        >Coste por persona (€) <small class="proposal-form__optional">opcional</small></label
+        >{{
+          type.value === 'accommodation' ? 'Coste por persona y noche (€)' : 'Coste por persona (€)'
+        }}
+        <small class="proposal-form__optional">opcional</small></label
       >
       <input
         id="proposal-cost"

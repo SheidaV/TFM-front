@@ -55,7 +55,7 @@ describe('ProposalList', () => {
       '.proposal-card__not-suitable',
     );
     expect(warning.textContent).toContain(
-      'Sin información - confirmar opciones vegana (2 personas)',
+      'Sin información - confirmar opciones: vegana (2 personas)',
     );
   });
 });

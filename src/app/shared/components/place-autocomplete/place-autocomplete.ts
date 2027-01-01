@@ -21,6 +21,7 @@ import { Places } from '../../../core/services/places';
 export class PlaceAutocomplete implements ControlValueAccessor, OnInit {
   inputId = input('destination');
   placeholder = input('Busca una ciudad, región o país');
+  describedBy = input<string | null>(null);
   scope = input<PlaceScope>('region');
   near = input<{ lat: number; lon: number } | null>(null);
 
@@ -29,6 +30,7 @@ export class PlaceAutocomplete implements ControlValueAccessor, OnInit {
   open = signal(false);
   activeIndex = signal(-1);
   searching = signal(false);
+  unavailable = signal(false);
   disabled = signal(false);
 
   private search$ = new Subject<string>();
@@ -47,13 +49,18 @@ export class PlaceAutocomplete implements ControlValueAccessor, OnInit {
         debounceTime(300),
         distinctUntilChanged(),
         switchMap((text) => {
-          if (text.trim().length < 2) {
+          this.unavailable.set(false);
+          if (text.trim().length < 3) {
             return of([]);
           }
           this.searching.set(true);
-          return this.places
-            .search(text, { scope: this.scope(), near: this.near() })
-            .pipe(catchError(() => of([])));
+          return this.places.search(text, { scope: this.scope(), near: this.near() }).pipe(
+            catchError(() => {
+              this.unavailable.set(true);
+              this.onChange({ name: text.trim(), lat: null, lon: null });
+              return of([]);
+            }),
+          );
         }),
         takeUntilDestroyed(this.destroyRef),
       )

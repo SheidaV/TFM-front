@@ -5,7 +5,7 @@ import { environment } from '../../../../environments/environment';
 import { ProposalVote } from './proposal-vote';
 
 describe('ProposalVote', () => {
-  it('sends the chosen value and removes the vote when clicked again', () => {
+  it('sends the vote and removes it if clicked again', () => {
     TestBed.configureTestingModule({
       imports: [ProposalVote],
       providers: [provideHttpClient(), provideHttpClientTesting()],

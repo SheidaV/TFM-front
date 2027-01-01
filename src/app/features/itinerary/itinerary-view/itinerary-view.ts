@@ -8,6 +8,7 @@ import {
   Injector,
   input,
   OnInit,
+  output,
   signal,
   viewChild,
 } from '@angular/core';
@@ -19,9 +20,17 @@ import {
   ItineraryProposal,
 } from '../../../core/models/itinerary.dto';
 import { proposalTypeLabels } from '../../../core/models/proposal.dto';
+import { Places } from '../../../core/services/places';
 import { Itinerary } from '../../../core/services/itinerary';
 import { getErrorMessage } from '../../../core/utils/api-error';
-import { formatDay, formatSlot, ongoingItems } from '../../../core/utils/itinerary-slot';
+import {
+  dayStays,
+  formatDay,
+  formatSlot,
+  isStay,
+  ongoingItems,
+  Stay,
+} from '../../../core/utils/itinerary-slot';
 import {
   distanceKm,
   formatKm,
@@ -41,6 +50,7 @@ type Editing = { kind: 'add'; proposal: ItineraryProposal } | { kind: 'edit'; it
 })
 export class ItineraryView implements OnInit {
   tripId = input.required<string>();
+  proposalOpened = output<string>();
 
   itinerary = signal<ItineraryDto | null>(null);
   editing = signal<Editing | null>(null);
@@ -51,6 +61,7 @@ export class ItineraryView implements OnInit {
   typeLabels = proposalTypeLabels;
   formatDay = formatDay;
   formatSlot = formatSlot;
+  mapsUrl = Places.googleMapsPlaceUrl;
   // accepted proposals not scheduled yet
   available = computed(() => this.itinerary()?.available ?? []);
 
@@ -63,6 +74,28 @@ export class ItineraryView implements OnInit {
       itinerary.days.every((d) => d.items.length === 0)
     );
   });
+
+  editingStay = computed(() => {
+    const editing = this.editing();
+    return !!editing && this.editingProposal(editing).type === 'accommodation';
+  });
+  // an accommodation cannot start on the last day
+  startDays = computed(() => (this.editingStay() ? this.tripDays().slice(0, -1) : this.tripDays()));
+  slotLabels = computed(() =>
+    this.editingStay()
+      ? {
+          start: 'Día de entrada',
+          end: 'Día de salida',
+          startTime: 'Hora de entrada',
+          endTime: 'Hora de salida',
+        }
+      : {
+          start: this.multiDay() ? 'Día de inicio' : 'Día',
+          end: 'Día de fin',
+          startTime: 'Hora de inicio',
+          endTime: 'Hora de fin',
+        },
+  );
 
   date = new FormControl('', { nonNullable: true, validators: [Validators.required] });
   multiDay = signal(false);
@@ -83,7 +116,15 @@ export class ItineraryView implements OnInit {
   constructor(private itineraryService: Itinerary) {}
 
   ongoing(day: ItineraryDay): ItineraryItem[] {
-    return ongoingItems(this.itinerary()?.days ?? [], day.date);
+    return ongoingItems(this.itinerary()?.days ?? [], day.date).filter((item) => !isStay(item));
+  }
+
+  stays(day: ItineraryDay): Stay[] {
+    return dayStays(this.itinerary()?.days ?? [], day.date);
+  }
+
+  activities(day: ItineraryDay): ItineraryItem[] {
+    return day.items.filter((item) => !isStay(item));
   }
 
   onStartDateChange(): void {
@@ -110,10 +151,11 @@ export class ItineraryView implements OnInit {
   }
 
   dayRoute(day: ItineraryDay): string | null {
-    if (day.items.length < 2) {
+    const items = this.activities(day);
+    if (items.length < 2) {
       return null;
     }
-    const legs = day.items.slice(1).map((item, index) => this.legKm(day.items[index], item));
+    const legs = items.slice(1).map((item, index) => this.legKm(items[index], item));
     const known = legs.filter((km): km is number => km !== null);
     if (known.length === 0) {
       return 'Recorrido del día: sin información de ubicación.';
@@ -142,13 +184,14 @@ export class ItineraryView implements OnInit {
   startAdd(proposal: ItineraryProposal): void {
     this.clearMessages();
     const date = this.tripDays()[0]?.date ?? '';
+    const stay = proposal.type === 'accommodation';
     this.slotForm.setValue({
       date,
       end_date: date,
-      start_time: '10:00',
+      start_time: stay ? '15:00' : '10:00',
       end_time: '11:00',
     });
-    this.multiDay.set(false);
+    this.setMultiDay(stay);
     this.editing.set({ kind: 'add', proposal });
     this.showForm();
   }
@@ -183,7 +226,11 @@ export class ItineraryView implements OnInit {
   }
 
   editingTitle(editing: Editing): string {
-    return editing.kind === 'add' ? editing.proposal.title : editing.item.proposal.title;
+    return this.editingProposal(editing).title;
+  }
+
+  private editingProposal(editing: Editing): ItineraryProposal {
+    return editing.kind === 'add' ? editing.proposal : editing.item.proposal;
   }
 
   async save(): Promise<void> {
@@ -256,7 +303,7 @@ export class ItineraryView implements OnInit {
       }
     }
 
-    const proposalId = editing.kind === 'add' ? editing.proposal.id : editing.item.proposal.id;
+    const proposalId = this.editingProposal(editing).id;
     const proposal = itinerary.available.find((p) => p.id === proposalId);
     this.editing.set(proposal ? { kind: 'add', proposal } : null);
     if (proposal && editing.kind === 'edit') {
